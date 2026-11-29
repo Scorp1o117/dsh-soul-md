@@ -80,6 +80,11 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
 .sm-library-nav{display:flex;flex-wrap:wrap;gap:20px;border-bottom:1px solid var(--sm-line);margin-block-end:24px}
 .sm-library-nav button{display:inline-flex;align-items:center;gap:7px;background:none;color:var(--sm-muted);border:0;border-bottom:2px solid transparent;padding:9px 2px 11px;font-weight:650}
 .sm-library-nav button[aria-pressed=true]{color:var(--sm-accent);border-bottom-color:currentColor}
+.sm-library .sm-library-nav{position:relative;display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:3px;border:1px solid var(--sm-line);border-radius:999px;background:var(--sm-surface);isolation:isolate}
+.sm-library .sm-library-nav button{position:relative;z-index:1;justify-content:center;padding:7px 18px;border:0;border-radius:999px;transition:color .18s}
+.sm-library .sm-library-nav button[aria-pressed=true]{color:var(--sm-accent)}
+.sm-library-nav-pill{position:absolute;z-index:0;inset:3px auto 3px 3px;width:calc(50% - 3px);border-radius:999px;background:var(--sm-tint);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sm-accent) 30%,transparent);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.sm-library-nav[data-view=settings] .sm-library-nav-pill{transform:translateX(100%)}
 .sm-library-body{display:grid;gap:24px;align-items:start}
 .sm-library-body[hidden]{display:none}
 .sm-library-shelf,.sm-library-editor{min-width:0}
@@ -98,8 +103,7 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
 .sm-gallery{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:13px}
 .sm-gallery li{min-width:0}
 .sm-card{display:flex;text-align:start;flex-direction:column;width:100%;height:100%;padding:0;border:1px solid var(--sm-line);border-radius:11px;background:var(--sm-surface);color:var(--sm-ink);overflow:hidden;transition:border-color .16s,box-shadow .16s,transform .16s}
-.sm-card:hover,.sm-card[aria-pressed=true]{border-color:var(--sm-accent);box-shadow:0 0 0 1px var(--sm-accent)}
-.sm-card:hover{transform:translateY(-2px)}
+.sm-card[aria-pressed=true]{border-color:var(--sm-accent);box-shadow:0 0 0 1px var(--sm-accent)}
 .sm-card-copy{padding:10px 11px 12px;min-width:0;width:100%;display:grid;gap:4px}
 .sm-card-name{font-size:15px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
 .sm-card-preview{color:var(--sm-muted);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
@@ -164,12 +168,17 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
   .sm-editor-close{display:inline-flex;justify-self:start}
 }
 @container sm-library (max-width: 360px){.sm-gallery{grid-template-columns:repeat(auto-fill,minmax(min(100%,116px),1fr));gap:9px}.sm-library-head{gap:9px}.sm-library-mark{width:38px;height:38px}}
-.sm-card{box-shadow:0 1px 0 color-mix(in srgb,var(--sm-ink) 6%,transparent);transition:border-color .16s,box-shadow .2s,transform .2s}
+.sm-card{box-shadow:0 1px 0 color-mix(in srgb,var(--sm-ink) 6%,transparent);transition:border-color .16s,box-shadow .24s,transform .24s cubic-bezier(.2,.8,.2,1)}
+.sm-card .sm-cover{transform-origin:50% 100%;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+@media (hover:hover){
+  .sm-card:hover:not(:disabled){border-color:var(--sm-accent);transform:translateY(-3px);box-shadow:0 10px 22px -12px color-mix(in srgb,var(--sm-ink) 50%,transparent)}
+  .sm-card:hover:not(:disabled) .sm-cover{transform:scale(1.04)}
+}
+.sm-card:active:not(:disabled){transform:translateY(0) scale(.985);transition-duration:.09s}
 .sm-card .sm-cover{aspect-ratio:1.35;border-bottom:1px solid var(--sm-line)}
-.sm-card:hover:not(:disabled){box-shadow:0 8px 20px -10px color-mix(in srgb,var(--sm-ink) 45%,transparent)}
 .sm-card[aria-pressed=true]{background:color-mix(in srgb,var(--sm-tint) 55%,var(--sm-surface))}
 .sm-card[aria-pressed=true] .sm-card-name{color:var(--sm-accent)}
-.sm-card:focus-visible{outline:3px solid var(--sm-focus);outline-offset:2px;transform:translateY(-2px)}
+.sm-card:focus-visible{outline:3px solid var(--sm-focus);outline-offset:2px}
 .sm-card-copy{gap:5px;align-content:start}
 .sm-card-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;letter-spacing:.01em}
 .sm-card-default{order:3;border:1px solid color-mix(in srgb,var(--sm-accent) 35%,transparent)}
@@ -191,8 +200,23 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
 .sm-feedback{bottom:76px}
 @container sm-library (width < 692px){.sm-editor-actions{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}.sm-editor-actions .sm-button{flex:1 1 auto}.sm-editor-actions .sm-button.is-danger{margin-inline-start:0}.sm-editor-field textarea{min-height:130px}}
 @container sm-library (min-width: 692px){.sm-editor-actions{margin:0 -18px -18px;padding-inline:18px}}
+.sm-library-editor{animation:sm-enter .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes sm-enter{from{opacity:0;transform:translateY(8px)}}
+@keyframes sm-push{from{opacity:0;transform:translateX(18px)}}
+@keyframes sm-pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.18);opacity:1}100%{transform:scale(1)}}
+@keyframes sm-spin{to{transform:rotate(1turn)}}
+@container sm-library (width < 692px){.sm-library-body.is-editing .sm-library-editor{animation-name:sm-push}.sm-library-body:not(.is-editing) .sm-library-shelf{animation:sm-enter .22s cubic-bezier(.2,.8,.2,1)}}
+.sm-save-state{order:9;flex:1 0 100%;display:flex;align-items:center;gap:6px;min-height:18px;font-size:12px;font-weight:650;color:var(--sm-muted);font-variant-numeric:tabular-nums}
+.sm-save-state svg,.sm-save-spin{flex:none;width:14px;height:14px}
+.sm-save-state[data-state=saved]{color:var(--sm-accent)}
+.sm-save-state[data-state=saved] svg{animation:sm-pop .32s cubic-bezier(.2,.8,.2,1)}
+.sm-save-state:is([data-state=failed],[data-state=conflict]){color:var(--sm-danger)}
+.sm-save-spin{border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sm-spin .8s linear infinite}
+.sm-library:has(.sm-library-body:not([hidden]) .sm-editor-actions) .sm-feedback{bottom:150px}
+.sm-library:has(.sm-library-body:not([hidden]) .sm-save-state:is([data-state=saving],[data-state=saved])) .sm-feedback [role=status]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0}
+.sm-library .sm-editor-head h2:focus-visible{outline:none}
 @media(prefers-contrast:more){.sm-library{--sm-line:color-mix(in srgb,var(--sm-ink) 45%,transparent)}}
-@media(prefers-reduced-motion:reduce){.sm-library *{transition:none!important}.sm-card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.sm-library *{transition:none!important;animation:none!important}.sm-library .sm-card,.sm-library .sm-card .sm-cover{transform:none!important}}
 `;
     var tagId = "dsh-soul-md/main.css";
     if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId) + "]") === null) {
@@ -315,6 +339,8 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
       libraryChoose: "选择角色以查看人设与记忆设置。",
       libraryDefault: "默认角色",
       libraryReset: "撤销改动",
+      librarySaveFailed: "保存失败，草稿已保留",
+      librarySaveConflict: "有冲突，草稿已保留",
       libraryClose: "返回角色卡库",
       libraryDirty: "有未保存的改动",
       libraryDiscard: "放弃这张角色卡的未保存改动？",
@@ -419,6 +445,8 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
       libraryChoose: "Select a character to view its persona and memory settings.",
       libraryDefault: "Default character",
       libraryReset: "Revert changes",
+      librarySaveFailed: "Not saved. Draft kept",
+      librarySaveConflict: "Conflict. Draft kept",
       libraryClose: "Back to character library",
       libraryDirty: "Unsaved changes",
       libraryDiscard: "Discard unsaved changes to this character card?",
@@ -532,8 +560,18 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
       search: ["M4 10A6 6 0 1 1 16 10A6 6 0 1 1 4 10Z", "M14.243 14.243L20 20"],
       plus: ["M12 4L12 20M4 12L20 12"],
       check: ["M4 11.785L9.617 17.402L20 5.998"],
-      back: ["M20.7 12L4.7 12M9.7 17L4.7 12L9.7 7"]
+      back: ["M20.7 12L4.7 12M9.7 17L4.7 12L9.7 7"],
+      alert: ["M3 12A9 9 0 1 1 21 12A9 9 0 1 1 3 12Z", "M12 6.5L12 12.5", "M12 16.75L12 16.76"]
     };
+    // Layered (duotone-mono) category artwork from the same package, see vendor/kubai-icons.
+    var LAYERED_ICONS = {
+      cards: "<g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><g><g><path opacity=\"0.4\" d=\"M2 5.6C2 4.114 2 3.172 2.586 2.586C3.172 2 4.114 2 5.6 2L5.7 2C6.443 2 6.914 2 7.207 2.293C7.5 2.586 7.5 3.057 7.5 3.8L7.5 5.7C7.5 6.443 7.5 6.914 7.207 7.207C6.914 7.5 6.443 7.5 5.7 7.5L3.8 7.5C3.057 7.5 2.586 7.5 2.293 7.207C2 6.914 2 6.443 2 5.7ZM8.5 3.8C8.5 3.057 8.5 2.586 8.793 2.293C9.086 2 9.557 2 10.3 2L10.4 2C11.886 2 12.828 2 13.414 2.586C14 3.172 14 4.114 14 5.6L14 5.7C14 6.443 14 6.914 13.707 7.207C13.414 7.5 12.943 7.5 12.2 7.5L10.3 7.5C9.557 7.5 9.086 7.5 8.793 7.207C8.5 6.914 8.5 6.443 8.5 5.7ZM8.5 10.3C8.5 9.557 8.5 9.086 8.793 8.793C9.086 8.5 9.557 8.5 10.3 8.5L12.2 8.5C12.943 8.5 13.414 8.5 13.707 8.793C14 9.086 14 9.557 14 10.3L14 10.4C14 11.886 14 12.828 13.414 13.414C12.828 14 11.886 14 10.4 14L10.3 14C9.557 14 9.086 14 8.793 13.707C8.5 13.414 8.5 12.943 8.5 12.2ZM2 10.3C2 9.557 2 9.086 2.293 8.793C2.586 8.5 3.057 8.5 3.8 8.5L5.7 8.5C6.443 8.5 6.914 8.5 7.207 8.793C7.5 9.086 7.5 9.557 7.5 10.3L7.5 12.2C7.5 12.943 7.5 13.414 7.207 13.707C6.914 14 6.443 14 5.7 14L5.6 14C4.114 14 3.172 14 2.586 13.414C2 12.828 2 11.886 2 10.4Z\" fill=\"currentColor\"/></g><g><path d=\"M2 5.6C2 4.114 2 3.172 2.586 2.586C3.172 2 4.114 2 5.6 2L5.7 2C6.443 2 6.914 2 7.207 2.293C7.5 2.586 7.5 3.057 7.5 3.8L7.5 5.7C7.5 6.443 7.5 6.914 7.207 7.207C6.914 7.5 6.443 7.5 5.7 7.5L3.8 7.5C3.057 7.5 2.586 7.5 2.293 7.207C2 6.914 2 6.443 2 5.7Z\" fill=\"currentColor\"/></g></g></g>",
+      settings: "<g><g><path opacity=\"0.4\" d=\"M2.75 8A5.25 5.25 0 1 1 13.25 8A5.25 5.25 0 1 1 2.75 8ZM12.2 8C12.2 7.493 12.2 7.139 12.42 6.92C12.639 6.7 12.993 6.7 13.5 6.7L13.7 6.7C14.207 6.7 14.561 6.7 14.78 6.92C15 7.139 15 7.493 15 8L15 8C15 8.507 15 8.861 14.78 9.08C14.561 9.3 14.207 9.3 13.7 9.3L13.5 9.3C12.993 9.3 12.639 9.3 12.42 9.08C12.2 8.861 12.2 8.507 12.2 8ZM10.97 10.97C11.329 10.611 11.578 10.361 11.889 10.361C12.2 10.361 12.45 10.611 12.808 10.97L12.95 11.111C13.308 11.47 13.558 11.72 13.558 12.031C13.558 12.341 13.308 12.591 12.95 12.95L12.95 12.95C12.591 13.308 12.341 13.558 12.031 13.558C11.72 13.558 11.47 13.308 11.111 12.95L10.97 12.808C10.611 12.45 10.361 12.2 10.361 11.889C10.361 11.578 10.611 11.329 10.97 10.97ZM8 12.2C8.507 12.2 8.861 12.2 9.08 12.42C9.3 12.639 9.3 12.993 9.3 13.5L9.3 13.7C9.3 14.207 9.3 14.561 9.08 14.78C8.861 15 8.507 15 8 15L8 15C7.493 15 7.139 15 6.92 14.78C6.7 14.561 6.7 14.207 6.7 13.7L6.7 13.5C6.7 12.993 6.7 12.639 6.92 12.42C7.139 12.2 7.493 12.2 8 12.2ZM5.03 10.97C5.389 11.329 5.639 11.578 5.639 11.889C5.639 12.2 5.389 12.45 5.03 12.808L4.889 12.95C4.53 13.308 4.28 13.558 3.969 13.558C3.659 13.558 3.409 13.308 3.05 12.95L3.05 12.95C2.692 12.591 2.442 12.341 2.442 12.031C2.442 11.72 2.692 11.47 3.05 11.111L3.192 10.97C3.55 10.611 3.8 10.361 4.111 10.361C4.422 10.361 4.671 10.611 5.03 10.97ZM3.8 8C3.8 8.507 3.8 8.861 3.58 9.08C3.361 9.3 3.007 9.3 2.5 9.3L2.3 9.3C1.793 9.3 1.439 9.3 1.22 9.08C1 8.861 1 8.507 1 8L1 8C1 7.493 1 7.139 1.22 6.92C1.439 6.7 1.793 6.7 2.3 6.7L2.5 6.7C3.007 6.7 3.361 6.7 3.58 6.92C3.8 7.139 3.8 7.493 3.8 8ZM5.03 5.03C4.671 5.389 4.422 5.639 4.111 5.639C3.8 5.639 3.55 5.389 3.192 5.03L3.05 4.889C2.692 4.53 2.442 4.28 2.442 3.969C2.442 3.659 2.692 3.409 3.05 3.05L3.05 3.05C3.409 2.692 3.659 2.442 3.969 2.442C4.28 2.442 4.53 2.692 4.889 3.05L5.03 3.192C5.389 3.55 5.639 3.8 5.639 4.111C5.639 4.422 5.389 4.671 5.03 5.03ZM8 3.8C7.493 3.8 7.139 3.8 6.92 3.58C6.7 3.361 6.7 3.007 6.7 2.5L6.7 2.3C6.7 1.793 6.7 1.439 6.92 1.22C7.139 1 7.493 1 8 1L8 1C8.507 1 8.861 1 9.08 1.22C9.3 1.439 9.3 1.793 9.3 2.3L9.3 2.5C9.3 3.007 9.3 3.361 9.08 3.58C8.861 3.8 8.507 3.8 8 3.8ZM10.97 5.03C10.611 4.671 10.361 4.422 10.361 4.111C10.361 3.8 10.611 3.55 10.97 3.192L11.111 3.05C11.47 2.692 11.72 2.442 12.031 2.442C12.341 2.442 12.591 2.692 12.95 3.05L12.95 3.05C13.308 3.409 13.558 3.659 13.558 3.969C13.558 4.28 13.308 4.53 12.95 4.889L12.808 5.03C12.45 5.389 12.2 5.639 11.889 5.639C11.578 5.639 11.329 5.389 10.97 5.03Z\" fill=\"currentColor\"/></g><g><path d=\"M5.75 8A2.25 2.25 0 1 1 10.25 8A2.25 2.25 0 1 1 5.75 8Z\" fill=\"currentColor\"/></g></g>"
+    };
+    function layeredIcon(name, size) {
+      return h("svg", { viewBox: "0 0 16 16", width: size, height: size, fill: "none", "aria-hidden": true, focusable: false,
+        dangerouslySetInnerHTML: { __html: LAYERED_ICONS[name] } });
+    }
 
     function icon(name, size) {
       return h("svg", { viewBox: "0 0 24 24", width: size, height: size, fill: "none", stroke: "currentColor",
@@ -752,6 +790,8 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
         }, function () {
           setSelected(name);
           setCardDraft({});
+          // The save button disables itself once clean; keep keyboard focus inside the editor.
+          focusIntent.current = "editor";
         });
       }
 
@@ -928,7 +968,7 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
       function renderEditor() {
         if (!editing && !cardKey) return h("div", { className: "sm-library-editor sm-subtle" }, t("libraryChoose"));
         var exists = Object.hasOwn(cards, cardKey);
-        return h("form", { className: "sm-library-editor", "aria-label": exists ? cardKey : t("libraryNew"), onKeyDown: function (event) {
+        return h("form", { key: cardKey || "\u0000new", className: "sm-library-editor", "aria-label": exists ? cardKey : t("libraryNew"), onKeyDown: function (event) {
           if (event.key === "Escape" && !event.defaultPrevented && !busy && !readingCover) { event.preventDefault(); closeEditor(); }
         }, onSubmit: function (event) {
           event.preventDefault();
@@ -967,11 +1007,20 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
           h("p", { className: "sm-subtle" }, t("cardMemoryHint"))),
           h("div", { className: "sm-editor-actions", role: "group", "aria-label": t("libraryEdit") },
             h("button", { type: "submit", className: "sm-button is-primary", disabled: locked || !dirty }, t("saveCard")),
-            dirty ? h("button", { type: "button", className: "sm-button", disabled: busy || readingCover, onClick: function () { setCardDraft({}); setNotice0(); } }, t("libraryReset")) : null,
+            saveState(),
+            h("button", { type: "button", className: "sm-button", disabled: !dirty || busy || readingCover, onClick: function () { setCardDraft({}); setNotice0(); } }, t("libraryReset")),
             exists && cardKey !== active ? h("button", { type: "button", className: "sm-button", disabled: locked || dirty, onClick: function () { onSetActive(cardKey); } }, t("setDefault")) : null,
             exists ? h("button", { type: "button", className: "sm-button is-danger", disabled: locked || dirty, onClick: function () { onDeleteCard(cardKey); } }, t("deleteCard")) : null),
-          dirty ? h("p", { className: "sm-subtle sm-editor-dirty", role: "status" }, t("libraryDirty")) : null
         );
+      }
+
+      // Save result shown next to the save button; one fixed-size slot so nothing shifts.
+      function saveState() {
+        var conflict = error && /^libraryCard(Changed|Exists)$/.test(error.detailKey || "");
+        var state = busy ? "saving" : conflict ? "conflict" : error ? "failed" : notice?.key === "saved" ? "saved" : dirty ? "dirty" : "idle";
+        var text = { saving: t("saving"), conflict: t("librarySaveConflict"), failed: t("librarySaveFailed"), saved: t("saved"), dirty: t("libraryDirty"), idle: "" }[state];
+        var mark = state === "saved" ? icon("check", 14) : state === "failed" || state === "conflict" ? icon("alert", 14) : state === "saving" ? h("span", { className: "sm-save-spin" }) : null;
+        return h("span", { className: "sm-save-state", "data-state": state, title: text || undefined }, mark, h("span", null, text));
       }
 
       function renderSettings() {
@@ -1077,9 +1126,10 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
           h("header", { className: "sm-library-head" },
             h("span", { className: "sm-library-mark" }, icon("book", 24)),
             h("div", null, h(props.panel ? "h1" : "h2", null, t("libraryTitle")), h("p", null, t("libraryDescription")))),
-          h("nav", { className: "sm-library-nav", "aria-label": t("libraryTitle") },
-            h("button", { type: "button", "aria-pressed": !showSettings, onClick: function () { setShowSettings(false); setNotice0(); } }, t("libraryCards")),
-            h("button", { type: "button", "aria-pressed": showSettings, onClick: function () { setShowSettings(true); setNotice0(); } }, t("librarySettings"))),
+          h("nav", { className: "sm-library-nav", "aria-label": t("libraryTitle"), "data-view": showSettings ? "settings" : "cards" },
+            h("span", { className: "sm-library-nav-pill", "aria-hidden": true }),
+            h("button", { type: "button", "aria-pressed": !showSettings, onClick: function () { setShowSettings(false); setNotice0(); } }, layeredIcon("cards", 16), t("libraryCards")),
+            h("button", { type: "button", "aria-pressed": showSettings, onClick: function () { setShowSettings(true); setNotice0(); } }, layeredIcon("settings", 16), t("librarySettings"))),
           h("div", { className: "sm-library-body" + (editing ? " is-editing" : ""), hidden: showSettings }, renderShelf(), renderEditor()),
           renderSettings(),
           h("div", { className: "sm-feedback" },

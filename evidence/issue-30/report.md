@@ -31,6 +31,23 @@ Get-Content .\node_modules\.persona-qa\web.stdout.log | Select-String 'dsh web:'
 - 新增 `tests/library-ui.test.mjs`（3 项），`npm test` 共 106 项通过。
 
 在 DSH Web 0.2.2-rc.5 预览里（1103 px 和 iPhone 12 仿真 390 px）复验：从左侧栏键盘打开角色卡库；Space 打开卡片，修改内容保存后重载仍在，再改回原文；上传 `demo-cover.png` 后编辑器预览出现图片，保存并重载后卡面仍显示自定义封面；Esc 在有改动时弹出放弃确认，确认后回到卡片列表。暗色截图通过给 body 加 `data-ds-dark-theme` 模拟宿主切换，未走宿主设置菜单。原生 Windows Desktop 窗口内的交互仍未验证。
+## 动效（第三轮，参考 MaiWork）
+
+- 视图切换：角色卡／设置改为分段控件，只有底下的 `.sm-library-nav-pill` 用 `transform: translateX` 滑动（180 ms），按钮、标签和页面结构不动。分类图标用 Kubai duotone-mono 分层图标（layout-grid、settings），操作仍用线稿。
+- 卡片：悬停抬升 3px、加阴影、封面以底边为原点放大到 1.04，只在 `@media (hover: hover)` 下生效；按下 `scale(.985)` 回弹（90 ms）。打开详情：宽屏编辑器 8px 上移加淡入（240 ms），窄屏沿用单栏推进，编辑器从右侧 18px 推入，返回时列表淡入。
+- 保存状态：保存按钮所在操作栏里有一个固定高度的状态位，依次显示 有未保存的改动／保存中（转圈）／已保存（对勾弹一下）／保存失败，草稿已保留／有冲突，草稿已保留。详细的错误原因仍在 `role=alert` 提示里。撤销按钮常驻（无改动时禁用），所以保存前后按钮、状态文字、缩略图坐标完全不变（实测宽屏 `[804,740,96,36]`、窄屏 `[31,734,112,36]` 保存前后一致）。保存成功后焦点移到编辑器标题，不会掉到 body。
+- 只用 transform/opacity 做过渡。`prefers-reduced-motion: reduce` 下所有 transition/animation 关闭，卡片和封面不做位移缩放；选中态、焦点环和保存结果照常显示。
+- 没有使用模态面板：窄屏是单栏推进，所以没有焦点陷阱；Esc 关闭编辑器（有改动先确认），关闭后焦点回到触发的卡片。
+- 浮动操作栏试过毛玻璃（backdrop-filter），在 390 px 截图里出现过整栏发白，已去掉，改用不透明表面加顶部阴影。
+- 新增图标文件在 `vendor/kubai-icons/`，带 NOTICE 指向 `vendor/KUBAI-LICENSE`。
+
+实测（DSH Web 0.2.2-rc.5，Orca 浏览器，1103 px 和 iPhone 15 仿真 393 px）：键盘 Tab 到卡片、Enter／Space 打开、修改、Enter 保存（显示已保存）、Esc 或返回按钮回到列表且焦点回到原卡片；分段胶囊滑动结束位置与按钮对齐（98px 宽、x=415）；悬停时卡片 `translateY(-3px)`、封面 `scale(1.04)`；减少动态效果下两者都是 `none`，编辑器动画为 `none`，保存仍显示已保存；暗色通过 `orca set media --color-scheme dark` 由宿主切换（`data-ds-dark-theme` 由 DSH 自己加上）。重载后两张自定义封面仍在。测试用改动都已改回原文。失败和冲突两种状态由单元测试（`client-write-flow.test.mjs`）覆盖，没有在浏览器里制造真实冲突。
+
+### 流程截图序列（选角色 → 编辑 → 保存 → 返回）
+
+- 宽屏：[1 选中](flow-1-select.png)、[2 编辑](flow-2-edit.png)、[3 已保存](flow-3-saved.png)、[4 返回](flow-4-back.png)
+- 窄屏：[1 选中](flow-narrow-1-select.png)、[2 推入编辑器](flow-narrow-2-editor.png)、[3 已保存](flow-narrow-3-saved.png)、[4 返回](flow-narrow-4-back.png)
+- 其他：[设置亮色](settings-light.png)、[设置暗色](settings-dark.png)、[减少动态效果下保存（暗色）](reduced-motion-saved-dark.png)
 ## 截图
 
 - [亮色卡库与编辑器](library-light.png)

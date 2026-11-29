@@ -140,6 +140,8 @@ test("per-card memory toggles preserve other settings and survive remount", asyn
   assert.equal(calls, 2);
 });
 
+const saveState = (render) => allNodes(render()).find((node) => node.props?.className === "sm-save-state")?.props["data-state"];
+
 test("a refused card save keeps the draft and reports failure until the draft is reverted", async () => {
   const snapshot = { status: "ready", writable: true, revision: 1, value: { cards: { A: "one" }, memory: {} } };
   const scope = { getSnapshot: () => snapshot, async mutate() { return true; } };
@@ -150,6 +152,7 @@ test("a refused card save keeps the draft and reports failure until the draft is
   assert.equal(cardMemoryToggle(render).props.checked, false);
   assert.equal(snapshot.value.memory.disabledCards, undefined);
   assert.ok(allNodes(render()).some((node) => node.props?.role === "alert" && node.children.join(" ").includes("notApplied")));
+  assert.equal(saveState(render), "failed");
   allNodes(render()).find((node) => node.type === "button" && node.children.includes("libraryReset")).props.onClick();
   assert.equal(cardMemoryToggle(render).props.checked, true);
 });
@@ -206,6 +209,7 @@ test("the card editor merges independent changes and rejects an overwritten draf
   assert.equal(calls, 0);
   assert.equal(find(render(), "textarea").props.value, "draft");
   assert.ok(allNodes(render()).some((node) => node.props?.role === "alert" && node.children.join(" ").includes("libraryCardChanged")));
+  assert.equal(saveState(render), "conflict");
 
   allNodes(render()).find((node) => node.type === "button" && node.children.includes("libraryReset")).props.onClick();
   swatch("coverOrbit").props.onClick();
@@ -217,6 +221,7 @@ test("the card editor merges independent changes and rejects an overwritten draf
   assert.equal(snapshot.value.cards.A, "another model update");
   assert.deepEqual(JSON.parse(JSON.stringify(snapshot.value.cardCovers)), { A: "orbit", B: "grove" });
   assert.equal(swatch("coverOrbit").props["aria-pressed"], true);
+  assert.equal(saveState(render), "saved");
 });
 
 test("a processed custom cover is saved separately and can be reverted to automatic", async () => {
