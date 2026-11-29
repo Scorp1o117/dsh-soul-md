@@ -134,7 +134,7 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
 .sm-editor-head .sm-subtle{font-weight:650;margin-bottom:4px}
 .sm-editor-close{display:none}
 .sm-editor-field{display:grid;gap:5px;min-width:0;font-weight:650}
-.sm-editor-field .sm-subtle{font-weight:400}
+.sm-editor-field .sm-subtle,.sm-editor-field :is(input,textarea){font-weight:400}
 .sm-editor-field input,.sm-editor-field textarea{width:100%;padding:8px 10px;background:var(--sm-paper);color:var(--sm-ink);border:1px solid var(--sm-line);border-radius:7px}
 .sm-editor-field textarea{min-height:158px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.65}
 .sm-editor-covers{margin:0;padding:0;border:0;min-width:0}
@@ -164,6 +164,34 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
   .sm-editor-close{display:inline-flex;justify-self:start}
 }
 @container sm-library (max-width: 360px){.sm-gallery{grid-template-columns:repeat(auto-fill,minmax(min(100%,116px),1fr));gap:9px}.sm-library-head{gap:9px}.sm-library-mark{width:38px;height:38px}}
+.sm-card{box-shadow:0 1px 0 color-mix(in srgb,var(--sm-ink) 6%,transparent);transition:border-color .16s,box-shadow .2s,transform .2s}
+.sm-card .sm-cover{aspect-ratio:1.35;border-bottom:1px solid var(--sm-line)}
+.sm-card:hover:not(:disabled){box-shadow:0 8px 20px -10px color-mix(in srgb,var(--sm-ink) 45%,transparent)}
+.sm-card[aria-pressed=true]{background:color-mix(in srgb,var(--sm-tint) 55%,var(--sm-surface))}
+.sm-card[aria-pressed=true] .sm-card-name{color:var(--sm-accent)}
+.sm-card:focus-visible{outline:3px solid var(--sm-focus);outline-offset:2px;transform:translateY(-2px)}
+.sm-card-copy{gap:5px;align-content:start}
+.sm-card-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;letter-spacing:.01em}
+.sm-card-default{order:3;border:1px solid color-mix(in srgb,var(--sm-accent) 35%,transparent)}
+.sm-card-preview{order:2}
+.sm-card:disabled{cursor:default;opacity:.7}
+.sm-library-editor{box-shadow:0 1px 0 color-mix(in srgb,var(--sm-ink) 6%,transparent);gap:18px}
+.sm-editor-head{padding-bottom:14px;border-bottom:1px solid var(--sm-line);align-items:center}
+.sm-editor-head .sm-cover{width:64px;border-radius:10px}
+.sm-editor-section{display:grid;gap:10px;min-width:0}
+.sm-editor-covers{padding:12px;border:1px solid var(--sm-line);border-radius:10px;background:color-mix(in srgb,var(--sm-tint) 35%,transparent)}
+.sm-editor-swatch{width:34px;height:34px;border-radius:8px}
+.sm-editor-swatch:hover{border-color:var(--sm-accent)}
+.sm-editor-actions{position:sticky;bottom:0;z-index:4;align-items:center;margin:0 -16px -16px;padding:12px 16px;background:var(--sm-surface);border-top:1px solid var(--sm-line);border-radius:0 0 13px 13px;box-shadow:0 -8px 14px -12px color-mix(in srgb,var(--sm-ink) 40%,transparent)}
+.sm-editor-actions .sm-button.is-primary{min-width:96px;font-weight:700}
+.sm-editor-actions .sm-button:not(.is-primary):not(.is-danger){background:transparent}
+.sm-editor-actions .sm-button.is-danger{background:transparent;border-color:transparent}
+.sm-editor-actions .sm-button.is-danger:hover:not(:disabled){border-color:var(--sm-danger)}
+.sm-editor-dirty{margin-top:-6px}
+.sm-feedback{bottom:76px}
+@container sm-library (width < 692px){.sm-editor-actions{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}.sm-editor-actions .sm-button{flex:1 1 auto}.sm-editor-actions .sm-button.is-danger{margin-inline-start:0}.sm-editor-field textarea{min-height:130px}}
+@container sm-library (min-width: 692px){.sm-editor-actions{margin:0 -18px -18px;padding-inline:18px}}
+@media(prefers-contrast:more){.sm-library{--sm-line:color-mix(in srgb,var(--sm-ink) 45%,transparent)}}
 @media(prefers-reduced-motion:reduce){.sm-library *{transition:none!important}.sm-card:hover{transform:none}}
 `;
     var tagId = "dsh-soul-md/main.css";
@@ -885,6 +913,7 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
             var preview = cards[name].split(/\r?\n/).find(function (line) { return line.trim(); });
             return h("li", { key: name },
               h("button", { type: "button", className: "sm-card", "aria-pressed": name === cardKey, disabled: busy || readingCover,
+                "aria-label": name === active ? name + " · " + t("libraryDefault") : name,
                 onClick: function (event) { onEditCard(name, event); } },
                 coverArt(name, value.cardCovers?.[name]),
                 h("span", { className: "sm-card-copy" },
@@ -899,7 +928,9 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
       function renderEditor() {
         if (!editing && !cardKey) return h("div", { className: "sm-library-editor sm-subtle" }, t("libraryChoose"));
         var exists = Object.hasOwn(cards, cardKey);
-        return h("form", { className: "sm-library-editor", onSubmit: function (event) {
+        return h("form", { className: "sm-library-editor", "aria-label": exists ? cardKey : t("libraryNew"), onKeyDown: function (event) {
+          if (event.key === "Escape" && !event.defaultPrevented && !busy && !readingCover) { event.preventDefault(); closeEditor(); }
+        }, onSubmit: function (event) {
           event.preventDefault();
           if (!locked && dirty) onSaveCard();
         } },
@@ -908,13 +939,14 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
             h("div", null, exists ? h("p", { className: "sm-subtle" }, t("libraryEdit")) : null,
               h("h2", { ref: editorTitle, tabIndex: -1 }, exists ? cardKey : t("libraryNew")),
               exists && cardKey === active ? h("span", { className: "sm-card-default" }, icon("check", 12), t("libraryDefault")) : null)),
+          h("div", { className: "sm-editor-section" },
           !cardKey ? h("label", { className: "sm-editor-field" }, t("cardName"),
             h("input", { type: "text", value: card.name, disabled: locked, placeholder: t("cardNamePlaceholder"),
               onChange: function (event) { changeCard("name", event.target.value); } })) : null,
           h("label", { className: "sm-editor-field" }, t("cardContent"),
             h("textarea", { value: card.content, disabled: locked, spellCheck: false,
               onChange: function (event) { changeCard("content", event.target.value); } }),
-            h("span", { className: "sm-subtle" }, t("cardContentHint"))),
+            h("span", { className: "sm-subtle" }, t("cardContentHint")))),
           h("fieldset", { className: "sm-editor-covers", disabled: locked },
             h("legend", null, t("libraryCover")),
             h("div", { className: "sm-editor-swatches" }, [""].concat(COVER_IDS).map(function (id) {
@@ -929,15 +961,16 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
                 icon("plus", 14), t("libraryCoverUpload")),
               h("input", { ref: coverInput, type: "file", accept: "image/png,image/jpeg,image/webp", hidden: true, onChange: onCoverFile }),
               h("p", { className: "sm-subtle" }, t("libraryCoverUploadHint")))),
+          h("div", { className: "sm-editor-section" },
           h("label", { className: "sm-editor-memory" }, h("input", { type: "checkbox", checked: card.memory, disabled: locked,
             onChange: function (event) { changeCard("memory", event.target.checked); } }), t("cardMemoryLabel")),
-          h("p", { className: "sm-subtle" }, t("cardMemoryHint")),
-          h("div", { className: "sm-editor-actions" },
+          h("p", { className: "sm-subtle" }, t("cardMemoryHint"))),
+          h("div", { className: "sm-editor-actions", role: "group", "aria-label": t("libraryEdit") },
             h("button", { type: "submit", className: "sm-button is-primary", disabled: locked || !dirty }, t("saveCard")),
             dirty ? h("button", { type: "button", className: "sm-button", disabled: busy || readingCover, onClick: function () { setCardDraft({}); setNotice0(); } }, t("libraryReset")) : null,
             exists && cardKey !== active ? h("button", { type: "button", className: "sm-button", disabled: locked || dirty, onClick: function () { onSetActive(cardKey); } }, t("setDefault")) : null,
             exists ? h("button", { type: "button", className: "sm-button is-danger", disabled: locked || dirty, onClick: function () { onDeleteCard(cardKey); } }, t("deleteCard")) : null),
-          dirty ? h("p", { className: "sm-subtle" }, t("libraryDirty")) : null
+          dirty ? h("p", { className: "sm-subtle sm-editor-dirty", role: "status" }, t("libraryDirty")) : null
         );
       }
 
