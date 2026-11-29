@@ -104,7 +104,7 @@ test('projected memory defaults do not cause a false write rejection', () => {
 });
 
 test('memory saves preserve hidden fields and a refused write preserves the card draft', () => {
-  assert.match(clientSource, /Object\.assign\(\{\}, value\.memory \|\| \{\}, next\)/);
+  assert.match(clientSource, /value: \{ \.\.\.latest\.memory, \.\.\.changes \}/);
   const refused = /if \(!ok\) \{[\s\S]*?\n          \}/.exec(clientSource);
   assert.ok(refused);
   assert.doesNotMatch(refused[0], /setCardDraft/);

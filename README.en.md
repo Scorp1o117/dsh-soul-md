@@ -6,7 +6,7 @@ Add switchable persona cards and file-based long-term memory to [DeepSeek Harnes
 
 ## Features
 
-- **Persona cards:** create, edit and set a default card in the plugin page; select a persona for a session on the new-session page or in the conversation header, or hide the selectors in plugin settings.
+- **Character Library:** browse covers, create and edit persona cards, and pick a default from the sidebar. The new-session page and conversation header let you choose a persona for one session.
 - **Workspace personas:** assign a default card to a workspace. Resolution order is session selection → workspace persona → default card → disabled.
 - **File memory:** the Agent can use `memory_read`, `memory_append` and `memory_rewrite`; `soul_read` and `soul_update` read and update persona cards.
 - **Layered memory:** separate a resident `core.md` from on-demand `topics/*.md`, with `memory_search`, keyword recall and post-compaction recall enabled by default; each can be turned off.
@@ -27,12 +27,12 @@ For Desktop, install its `dsh` command through **Application → Manage dsh Comm
 dsh plugin --profile desktop add dsh-soul-md
 ```
 
-Replace `desktop` with `web` for Web. Restart DSH and open **Plugins → Installed → dsh-soul-md**. You can also install it through the [Enhancement Suite](https://github.com/Scorp1o117/dsh-enhancement-suite).
+Replace `desktop` with `web` for Web. Restart DSH and open **Character Library** from the left sidebar. The same interface is available under **Plugins → Installed → dsh-soul-md**. You can also install it through the [Enhancement Suite](https://github.com/Scorp1o117/dsh-enhancement-suite).
 
 ## Quick start
 
-1. Create a persona card in the plugin page, enter a name and Markdown content, and save it.
-2. Set it as the default or assign it to a workspace; the new-session page and chat header can override the persona for one session. Switching workspaces can open another blank session, so check that session's selection.
+1. Create a card in the Character Library and enter a name and Markdown content. Choose an automatic cover, a built-in design, or a local PNG, JPEG or WebP image. Preview the cover and save.
+2. Set the card as the default in the editor, or assign it to a workspace in the library's **Settings**. The new-session page and chat header can override the persona for one session. Switching workspaces can open another blank session, so check that session's selection.
 3. Talk to the Agent and let it use memory or persona tools as needed. Persona updates and memory writes depend on actual model tool calls and are not guaranteed to happen automatically.
 4. Layered memory, keyword recall and post-compaction recall are enabled by default and can be adjusted independently in settings.
 
@@ -42,7 +42,7 @@ Replace `desktop` with `web` for Web. Restart DSH and open **Plugins → Install
 | --- | --- | --- |
 | `showPersonaSwitcher` | `true` | Show the new-session and conversation-header selectors; hiding them preserves existing session choices |
 | `memory.inject` | `true` | Inject the memory section into the prompt |
-| `memory.disabledCards` | `[]` | Persona card names with memory disabled; use the switch beside each card in the plugin page |
+| `memory.disabledCards` | `[]` | Persona card names with memory disabled. Change and save the switch in the card editor |
 | `memory.layered` | `true` | Enable core + topics; turn off for single-file memory |
 | `memory.scope` | `persona` | `persona` uses the active card and can fall back to global memory when reading. `global` uses only shared memory |
 | `memory.coreSeparate` | `false` | Give core.md its own injection budget in layered mode. The topic index and recall share `injectMaxChars` |
@@ -55,7 +55,7 @@ Replace `desktop` with `web` for Web. Restart DSH and open **Plugins → Install
 | `allowTemplates` | `false` | Resolve prompt variables in personas and memories; by default braces are preserved literally |
 | `skipSubagents` | `true` | Skip persona and memory prompt injection for subagents; set to `false` to let them inherit |
 
-Turn off **Memory** beside a persona card to stop memory injection and recall for that card. All `memory_*` tools reject calls instead of falling back to global memory, including from delegated subagents and team members. `soul_read` and `soul_update` still work. Memory files are kept and become available again when memory is re-enabled. Tool names may still appear in the tool list. Sessions with no persona card continue to use global memory.
+Turn off **Memory** in the card editor and save to stop memory injection and recall for that card. All `memory_*` tools reject calls for that card, including from delegated subagents and team members. `soul_read` and `soul_update` still work. Memory files are kept and become available again when memory is re-enabled. Tool names may still appear in the tool list. Sessions with no persona card continue to use global memory.
 
 With layered memory enabled, ask the agent to review the current conversation with `memory_digest`. It sends recent conversation text and relevant memory excerpts to the current model and returns proposed additions, rewrites, or deletions for your review.
 

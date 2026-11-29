@@ -5,10 +5,10 @@ import vm from "node:vm";
 
 const source = await readFile(new URL("../client.js", import.meta.url), "utf8");
 
-function mountSwitcher(scope, surface = "soul-md-persona") {
+function mountSwitcher(scope, surface = "soul-md-persona", browser = {}) {
   let bundle;
   const window = { confirm: () => true, __ModuleLoader__: { load(value) { bundle = value; } } };
-  vm.runInNewContext(source, { window });
+  vm.runInNewContext(source, { window, ...browser });
 
   const state = [];
   let cursor = 0;
@@ -87,11 +87,20 @@ function allNodes(tree) {
 }
 
 function cardRow(render, name) {
-  return allNodes(render()).find((node) => node.props?.className === "__sm_cardRow" && node.props.key === name);
+  return allNodes(render()).find((node) => node.type === "li" && node.props.key === name);
 }
 
-function cardMemoryToggle(render, name) {
-  return allNodes(cardRow(render, name)).find((node) => node.type === "input" && node.props.type === "checkbox");
+function editCard(render, name) {
+  allNodes(cardRow(render, name)).find((node) => node.type === "button").props.onClick();
+}
+
+function cardMemoryToggle(render) {
+  const field = allNodes(render()).find((node) => node.props?.className === "sm-editor-memory");
+  return allNodes(field).find((node) => node.type === "input");
+}
+
+function submitCard(render) {
+  find(render(), "form").props.onSubmit({ preventDefault() {} });
 }
 
 test("per-card memory toggles preserve other settings and survive remount", async () => {
@@ -110,34 +119,44 @@ test("per-card memory toggles preserve other settings and survive remount", asyn
     },
   };
   const render = mountSwitcher(scope, "plugins.bundle.config");
-  assert.equal(cardMemoryToggle(render, "A").props.checked, true);
-  assert.equal(cardMemoryToggle(render, "B").props.checked, false);
-  cardMemoryToggle(render, "A").props.onChange({ target: { checked: false } });
+  editCard(render, "B");
+  assert.equal(cardMemoryToggle(render).props.checked, false);
+  editCard(render, "A");
+  assert.equal(cardMemoryToggle(render).props.checked, true);
+  cardMemoryToggle(render).props.onChange({ target: { checked: false } });
+  assert.equal(calls, 0, "memory changes are part of the edit draft");
+  submitCard(render);
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(Array.from(snapshot.value.memory.disabledCards), ["B", "A"]);
   assert.equal(snapshot.value.memory.hiddenSetting, "preserve");
   const remounted = mountSwitcher(scope, "plugins.bundle.config");
-  assert.equal(cardMemoryToggle(remounted, "A").props.checked, false);
-  cardMemoryToggle(remounted, "B").props.onChange({ target: { checked: true } });
+  assert.equal(cardMemoryToggle(remounted).props.checked, false);
+  editCard(remounted, "B");
+  cardMemoryToggle(remounted).props.onChange({ target: { checked: true } });
+  submitCard(remounted);
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(Array.from(snapshot.value.memory.disabledCards), ["A"]);
   assert.equal(cardMemoryToggle(remounted, "B").props.checked, true);
   assert.equal(calls, 2);
 });
 
-test("a refused per-card memory change leaves the confirmed checkbox state intact", async () => {
+test("a refused card save keeps the draft and reports failure until the draft is reverted", async () => {
   const snapshot = { status: "ready", writable: true, revision: 1, value: { cards: { A: "one" }, memory: {} } };
   const scope = { getSnapshot: () => snapshot, async mutate() { return true; } };
   const render = mountSwitcher(scope, "plugins.bundle.config");
-  cardMemoryToggle(render, "A").props.onChange({ target: { checked: false } });
+  cardMemoryToggle(render).props.onChange({ target: { checked: false } });
+  submitCard(render);
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(cardMemoryToggle(render, "A").props.checked, true);
+  assert.equal(cardMemoryToggle(render).props.checked, false);
+  assert.equal(snapshot.value.memory.disabledCards, undefined);
   assert.ok(allNodes(render()).some((node) => node.props?.role === "alert" && node.children.join(" ").includes("notApplied")));
+  allNodes(render()).find((node) => node.type === "button" && node.children.includes("libraryReset")).props.onClick();
+  assert.equal(cardMemoryToggle(render).props.checked, true);
 });
 
-test("deleting a disabled default card clears its setting in the same revision-fenced write", async () => {
+test("deleting a disabled default card clears its cover and settings in the same revision-fenced write", async () => {
   const snapshot = { status: "ready", writable: true, revision: 1, value: {
-    cards: { A: "one", B: "two" }, active: "B", memory: { disabledCards: ["A", "B"], inject: true },
+    cards: { A: "one", B: "two" }, cardCovers: { A: "dune", B: "tide" }, active: "B", memory: { disabledCards: ["A", "B"], inject: true },
   } };
   let recorded;
   const scope = {
@@ -154,14 +173,95 @@ test("deleting a disabled default card clears its setting in the same revision-f
     },
   };
   const render = mountSwitcher(scope, "plugins.bundle.config");
-  allNodes(cardRow(render, "B")).find((node) => node.type === "button" && node.children.includes("deleteCard")).props.onClick();
+  allNodes(render()).find((node) => node.type === "button" && node.children.includes("deleteCard")).props.onClick();
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(recorded, [
     { op: "set", path: ["cards"], value: { A: "one" } },
     { op: "unset", path: ["active"] },
+    { op: "set", path: ["cardCovers"], value: { A: "dune" } },
     { op: "set", path: ["memory"], value: { disabledCards: ["A"], inject: true } },
   ]);
   assert.equal(cardRow(render, "B"), undefined);
+});
+
+test("the card editor merges independent changes and rejects an overwritten draft field", async () => {
+  const snapshot = { status: "ready", writable: true, revision: 1, value: { cards: { A: "original", B: "other" } } };
+  let calls = 0;
+  const scope = {
+    getSnapshot: () => snapshot,
+    async mutate(ops, revision) {
+      assert.equal(revision, snapshot.revision);
+      calls++;
+      for (const op of ops) snapshot.value[op.path[0]] = op.value;
+      snapshot.revision++;
+    },
+  };
+  const render = mountSwitcher(scope, "main");
+  const editText = (value) => find(render(), "textarea").props.onChange({ target: { value } });
+  const swatch = (name) => allNodes(render()).find((node) => node.props?.["aria-label"] === name);
+  editText("draft");
+  snapshot.value.cards.A = "changed by soul_update";
+  submitCard(render);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(calls, 0);
+  assert.equal(find(render(), "textarea").props.value, "draft");
+  assert.ok(allNodes(render()).some((node) => node.props?.role === "alert" && node.children.join(" ").includes("libraryCardChanged")));
+
+  allNodes(render()).find((node) => node.type === "button" && node.children.includes("libraryReset")).props.onClick();
+  swatch("coverOrbit").props.onClick();
+  snapshot.value.cards.A = "another model update";
+  snapshot.value.cardCovers = { B: "grove" };
+  submitCard(render);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(calls, 1);
+  assert.equal(snapshot.value.cards.A, "another model update");
+  assert.deepEqual(JSON.parse(JSON.stringify(snapshot.value.cardCovers)), { A: "orbit", B: "grove" });
+  assert.equal(swatch("coverOrbit").props["aria-pressed"], true);
+});
+
+test("a processed custom cover is saved separately and can be reverted to automatic", async () => {
+  const snapshot = { status: "ready", writable: true, revision: 1, value: { cards: { A: "original" } } };
+  const scope = {
+    getSnapshot: () => snapshot,
+    async mutate(ops) {
+      for (const op of ops) snapshot.value[op.path[0]] = op.value;
+      snapshot.revision++;
+    },
+  };
+  const cover = "data:image/webp;base64,UklGRg==";
+  let closed = false;
+  const browser = {
+    document: {
+      querySelector: () => ({}),
+      createElement: () => ({
+        getContext: () => ({ fillRect() {}, drawImage() {} }),
+        toDataURL: () => cover,
+      }),
+    },
+    createImageBitmap: async () => ({ width: 800, height: 600, close() { closed = true; } }),
+  };
+  const render = mountSwitcher(scope, "main", browser);
+  const file = allNodes(render()).find((node) => node.type === "input" && node.props.type === "file");
+  file.props.onChange({ currentTarget: { files: [{ type: "image/svg+xml", size: 100 }] } });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(allNodes(render()).some((node) => node.props?.role === "alert" && node.children.join(" ").includes("libraryCoverInvalid")));
+  file.props.onChange({ currentTarget: { files: [{ type: "image/png", size: 100 }] } });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(closed, true);
+  assert.equal(find(render(), "img").props.src, cover);
+  assert.equal(snapshot.value.cardCovers, undefined);
+
+  submitCard(render);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(snapshot.value.cardCovers.A, cover);
+  assert.equal(snapshot.value.cards.A, "original");
+  const remounted = mountSwitcher(scope, "main", browser);
+  assert.equal(find(remounted(), "img").props.src, cover);
+  allNodes(remounted()).find((node) => node.props?.["aria-label"] === "libraryCoverAuto").props.onClick();
+  submitCard(remounted);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(Object.hasOwn(snapshot.value.cardCovers, "A"), false);
+  assert.equal(find(remounted(), "img"), null);
 });
 
 test("settings show the new defaults without rewriting an untouched configuration", async () => {

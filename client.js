@@ -1,9 +1,8 @@
 /**
  * dsh-soul-md — browser half.
  *
- * Settings section (人设卡): a simple persona-card manager — type a card
- * name and content, save, and the plugin handles the rest. Plus a per-session
- * persona switcher in the conversation header and the new-session row.
+ * Native sidebar character library and plugin settings, plus the persona
+ * switcher in the conversation header and the new-session row.
  *
  * Hand-written ModuleLoader bundle — no build step required.
  */
@@ -22,7 +21,6 @@ window.__ModuleLoader__.load({
       ".__sm_label{font-size:12px;font-weight:600;color:var(--dsw-alias-label-primary);display:flex;align-items:center;gap:6px}" +
       ".__sm_hint{font-size:11px;color:var(--dsw-alias-label-tertiary)}" +
       ".__sm_input{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-3);font:inherit;color:var(--dsw-alias-label-primary);border-radius:8px;padding:6px 10px;font-size:13px;box-sizing:border-box;width:100%}" +
-      ".__sm_textarea{min-height:160px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.6}" +
       ".__sm_row{display:flex;align-items:center;gap:8px}" +
       ".__sm_check{accent-color:var(--dsw-alias-state-business-primary)}" +
       ".__sm_actions{display:flex;gap:8px;align-items:center;margin-top:4px}" +
@@ -30,17 +28,11 @@ window.__ModuleLoader__.load({
       ".__sm_btn:hover:not(:disabled){border-color:var(--dsw-alias-state-business-primary)}" +
       ".__sm_btn:disabled{opacity:.5;cursor:default}" +
       ".__sm_btnPrimary{border-color:var(--dsw-alias-state-business-primary, #3964fe);background:var(--dsw-alias-state-business-primary, #3964fe);color:#fff}" +
-      ".__sm_btnDanger{border-color:var(--dsw-alias-state-error-primary, #f85149);color:var(--dsw-alias-state-error-primary, #f85149)}" +
       ".__sm_status{font-size:12px;color:var(--dsw-alias-label-tertiary)}" +
       ".__sm_error{font-size:12px;color:var(--dsw-alias-state-error-primary)}" +
       ".__sm_unavailable{font-size:13px;color:var(--dsw-alias-label-tertiary)}" +
       ".__sm_group{border:1px solid var(--dsw-alias-border-l2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}" +
       ".__sm_cardList{display:flex;flex-direction:column;gap:6px}" +
-      ".__sm_cardRow{display:flex;align-items:center;gap:8px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;padding:6px 10px}" +
-      ".__sm_cardName{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
-      ".__sm_cardPreview{font-size:11px;color:var(--dsw-alias-label-tertiary);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
-      ".__sm_cardMemory{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;color:var(--dsw-alias-label-secondary)}" +
-      ".__sm_badge{border:1px solid var(--dsw-alias-state-business-primary);color:var(--dsw-alias-state-business-primary);border-radius:999px;padding:0 8px;font-size:10px;white-space:nowrap}" +
       ".__sm_switch{display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-right:8px}" +
       ".__sm_switchLabel{color:var(--dsw-alias-label-tertiary);white-space:nowrap}" +
       ".__sm_switchSelect{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-primary);border-radius:8px;padding:3px 6px;font:inherit;font-size:12px;max-width:180px}" +
@@ -64,13 +56,115 @@ window.__ModuleLoader__.load({
 .dsh-flat.__sm_root :is(input,select,textarea,button):disabled{opacity:.5;cursor:default}
 .dsh-flat.__sm_root [class$="_actions"]{flex-wrap:wrap;gap:10px;margin-top:4px;padding-top:16px;border-top:1px solid var(--flat-border)}
 .dsh-flat.__sm_root .__sm_group{border:0;border-top:1px solid var(--flat-border);border-radius:0;padding:20px 0 0;gap:14px}
-.dsh-flat.__sm_root .__sm_cardRow{flex-wrap:wrap;border:0;border-bottom:1px solid var(--flat-border);border-radius:0;padding:10px 0;background:none}
-.dsh-flat.__sm_root .__sm_cardPreview{flex-basis:100%;order:2}
-.dsh-flat.__sm_root .__sm_textarea{font-family:ui-monospace,Consolas,monospace;line-height:1.7;min-height:180px;resize:vertical}
-@media(max-width:480px){.dsh-flat.__sm_root{gap:16px}.dsh-flat.__sm_root .__sm_cardRow{gap:8px}}
 @media(prefers-reduced-motion:reduce){.dsh-flat.__sm_root *,.dsh-flat.__sm_root input[type=checkbox]::before{transition:none}}
 .dsh-flat.__sm_root button{border-radius:6px;min-height:34px;padding:7px 14px;font:inherit;font-size:12px;box-shadow:none}
 .dsh-flat.__sm_root :is(h2,h3){margin:0;font-size:14px;font-weight:600}
+
+.sm-library{--sm-paper:#f7f4ed;--sm-surface:#fffdf8;--sm-ink:#26322e;--sm-muted:#52625b;--sm-line:#dcded3;--sm-accent:#285c4d;--sm-tint:#e6eee3;--sm-focus:#21776a;--sm-danger:#a93648;
+  display:block;container:sm-library/inline-size;color:var(--sm-ink);background:var(--sm-paper);font-size:13px;line-height:1.5;min-width:0;min-height:0}
+body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--sm-ink:#e9efe5;--sm-muted:#b5c4ba;--sm-line:#3a4a43;--sm-accent:#a3d9be;--sm-tint:#293c34;--sm-focus:#8bddc0;--sm-danger:#ff9ba9}
+.sm-library.is-panel{height:100%;overflow:auto;overscroll-behavior:contain;padding-block-start:var(--dsh-frame-top-clearance,0px)}
+.sm-library.is-embedded{border:1px solid var(--sm-line);border-radius:15px}
+.sm-library,.sm-library *{box-sizing:border-box}
+.sm-library :is(button,input,select,textarea){font:inherit}
+.sm-library :is(button,input,select,textarea):focus-visible,.sm-library [tabindex]:focus-visible{outline:2px solid var(--sm-focus);outline-offset:3px}
+.sm-library button{cursor:pointer}
+.sm-library button:disabled{cursor:default;opacity:.55}
+.sm-library p,.sm-library h1,.sm-library h2,.sm-library h3{margin:0}
+.sm-library-inner{max-width:1340px;margin-inline:auto;padding:clamp(14px,4cqi,48px)}
+.sm-library-head{display:flex;align-items:flex-start;gap:13px;margin-block-end:26px}
+.sm-library-mark{display:grid;place-items:center;color:var(--sm-accent);background:var(--sm-tint);border:1px solid var(--sm-line);border-radius:13px;width:46px;height:46px;flex:none;margin-top:4px}
+.sm-library-head :is(h1,h2){font-family:Georgia,"Noto Serif CJK SC","Songti SC",SimSun,serif;font-size:clamp(29px,4.1cqi,52px);font-weight:600;letter-spacing:-.045em;line-height:1.1;overflow-wrap:anywhere}
+.sm-library-head p,.sm-subtle{color:var(--sm-muted);font-size:13px}
+.sm-library-head p{margin-top:8px}
+.sm-library-nav{display:flex;flex-wrap:wrap;gap:20px;border-bottom:1px solid var(--sm-line);margin-block-end:24px}
+.sm-library-nav button{display:inline-flex;align-items:center;gap:7px;background:none;color:var(--sm-muted);border:0;border-bottom:2px solid transparent;padding:9px 2px 11px;font-weight:650}
+.sm-library-nav button[aria-pressed=true]{color:var(--sm-accent);border-bottom-color:currentColor}
+.sm-library-body{display:grid;gap:24px;align-items:start}
+.sm-library-body[hidden]{display:none}
+.sm-library-shelf,.sm-library-editor{min-width:0}
+.sm-library-tools{display:flex;flex-wrap:wrap;align-items:center;gap:9px 12px;min-width:0;margin-bottom:15px}
+.sm-library-tools .sm-subtle{font-variant-numeric:tabular-nums;flex:1 1 60px}
+.sm-library-search{display:flex;align-items:center;gap:7px;color:var(--sm-muted);background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:8px;padding-inline:9px;min-width:0;flex:1 1 134px}
+.sm-library-search input{border:0;background:none;color:var(--sm-ink);outline:none!important;min-width:0;width:100%;padding-block:8px}
+.sm-library-search:focus-within{outline:2px solid var(--sm-focus);outline-offset:2px}
+.sm-library-search input::placeholder{color:var(--sm-muted)}
+.sm-library-search svg,.sm-button svg{flex:none}
+.sm-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 12px;border:1px solid var(--sm-line);border-radius:8px;background:var(--sm-surface);color:var(--sm-ink);font-weight:650!important}
+.sm-button:hover:not(:disabled){border-color:var(--sm-accent);color:var(--sm-accent)}
+.sm-button.is-primary{background:var(--sm-accent);border-color:var(--sm-accent);color:var(--sm-paper)}
+.sm-button.is-primary:hover:not(:disabled){color:var(--sm-paper);filter:brightness(.92)}
+.sm-button.is-danger{color:var(--sm-danger);margin-inline-start:auto}
+.sm-gallery{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:13px}
+.sm-gallery li{min-width:0}
+.sm-card{display:flex;text-align:start;flex-direction:column;width:100%;height:100%;padding:0;border:1px solid var(--sm-line);border-radius:11px;background:var(--sm-surface);color:var(--sm-ink);overflow:hidden;transition:border-color .16s,box-shadow .16s,transform .16s}
+.sm-card:hover,.sm-card[aria-pressed=true]{border-color:var(--sm-accent);box-shadow:0 0 0 1px var(--sm-accent)}
+.sm-card:hover{transform:translateY(-2px)}
+.sm-card-copy{padding:10px 11px 12px;min-width:0;width:100%;display:grid;gap:4px}
+.sm-card-name{font-size:15px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+.sm-card-preview{color:var(--sm-muted);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.sm-card-default{display:inline-flex;align-items:center;gap:4px;width:fit-content;padding:2px 6px;border-radius:8px;background:var(--sm-tint);color:var(--sm-accent);font-size:11px;font-weight:700}
+.sm-library-empty{min-height:160px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;border:1px dashed var(--sm-line);border-radius:12px;color:var(--sm-muted);background:var(--sm-surface);padding:14px}
+.sm-cover{--sky:#965075;--base:#3d2345;--sun:#ffd1a0;--hill:#502752;--ridge:#7d3f5c;--peak:56%;--sun-x:65%;--sun-y:29%;position:relative;display:block;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:1.13;
+  background:radial-gradient(ellipse at var(--sun-x) var(--sun-y),var(--sky),transparent 66%),linear-gradient(157deg,var(--base),var(--sky) 65%,var(--base));color:#fff4eb}
+.sm-cover[data-cover=tide]{--sky:#328fa2;--base:#123048;--sun:#ddf5e5;--hill:#173a4f;--ridge:#26778a;--peak:30%;--sun-x:62%;--sun-y:43%}
+.sm-cover[data-cover=orbit]{--sky:#6457ab;--base:#1d2046;--sun:#f8e8d1;--hill:#242449;--ridge:#454386;--peak:68%;--sun-x:35%;--sun-y:36%}
+.sm-cover[data-cover=grove]{--sky:#698f68;--base:#1b3d37;--sun:#f0dc94;--hill:#234838;--ridge:#3d7359;--peak:46%;--sun-x:64%;--sun-y:30%}
+.sm-cover[data-cover=dune]{--sky:#c57954;--base:#5a383c;--sun:#ffe6b1;--hill:#75413e;--ridge:#ab604f;--peak:63%;--sun-x:34%;--sun-y:27%}
+.sm-cover[data-cover=bloom]{--sky:#ae5e7d;--base:#743e51;--sun:#ffe3e5;--hill:#693349;--ridge:#91556e;--peak:34%;--sun-x:58%;--sun-y:37%}
+.sm-cover::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff1 4px,transparent 5px);opacity:.6}
+.sm-cover-image{position:absolute;inset:0;z-index:3;width:100%;height:100%;object-fit:cover}
+.sm-cover-sun{position:absolute;left:var(--sun-x);top:var(--sun-y);width:37%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--sun);box-shadow:0 0 44px color-mix(in srgb,var(--sun) 45%,transparent)}
+.sm-cover-sun::before,.sm-cover-sun::after{content:"";position:absolute;inset:-19%;border:1px solid #fff5;border-radius:50%}
+.sm-cover-sun::after{inset:-37%;border-color:#fff3}
+.sm-cover-land{position:absolute;inset:auto -14% -13% -14%;height:66%;background:repeating-linear-gradient(168deg,transparent 0 8px,#fff1 9px,transparent 10px),var(--ridge);clip-path:polygon(0 35%,17% 20%,30% 33%,var(--peak) 0,77% 35%,100% 47%,100% 100%,0 100%)}
+.sm-cover-land:last-child{transform:scaleX(-1);height:49%;background:repeating-linear-gradient(165deg,transparent 0 8px,#fff1 9px,transparent 10px),var(--hill)}
+.sm-cover[data-cover=tide] .sm-cover-land,.sm-cover[data-cover=dune] .sm-cover-land{clip-path:ellipse(61% 80% at 57% 100%)}
+.sm-cover[data-cover=grove] .sm-cover-land{clip-path:polygon(0 33%,13% 18%,16% 31%,24% 3%,30% 31%,36% 19%,46% 39%,60% 10%,66% 31%,73% 25%,80% 39%,88% 12%,100% 36%,100% 100%,0 100%)}
+.sm-cover[data-cover=orbit] .sm-cover-sun{width:26%}
+.sm-cover[data-cover=orbit] .sm-cover-sun::after{inset:-69% -82%;transform:rotate(-29deg) scaleY(.66)}
+.sm-cover[data-cover=bloom] .sm-cover-sun{width:30%;border-radius:46% 54% 58% 42%;transform:translate(-50%,-50%) rotate(-26deg);box-shadow:-12px 11px 0 -4px #fbbdcf80,14px 13px 0 -2px #ffc2d28c,0 0 35px #fad3de90}
+.sm-cover[data-cover=bloom] .sm-cover-land{clip-path:ellipse(70% 77% at 32% 100%)}
+.sm-cover-spark{position:absolute;left:15%;top:22%;width:10%;aspect-ratio:1;background:currentColor;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:.88}
+.sm-cover[data-cover=orbit] .sm-cover-spark,.sm-cover[data-cover=dune] .sm-cover-spark{left:74%;top:18%}
+.sm-library-editor{background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:13px;padding:16px;display:grid;gap:14px}
+.sm-editor-head{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.sm-editor-head .sm-cover{width:55px;aspect-ratio:1;border-radius:7px;flex:none}
+.sm-editor-head h2{font-family:Georgia,"Noto Serif CJK SC","Songti SC",SimSun,serif;font-size:24px;line-height:1.2;overflow-wrap:anywhere}
+.sm-editor-head .sm-subtle{font-weight:650;margin-bottom:4px}
+.sm-editor-close{display:none}
+.sm-editor-field{display:grid;gap:5px;min-width:0;font-weight:650}
+.sm-editor-field .sm-subtle{font-weight:400}
+.sm-editor-field input,.sm-editor-field textarea{width:100%;padding:8px 10px;background:var(--sm-paper);color:var(--sm-ink);border:1px solid var(--sm-line);border-radius:7px}
+.sm-editor-field textarea{min-height:158px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.65}
+.sm-editor-covers{margin:0;padding:0;border:0;min-width:0}
+.sm-editor-covers legend{font-weight:650;margin-bottom:5px}
+.sm-editor-swatches{display:flex;flex-wrap:wrap;gap:5px;margin-block-end:4px}
+.sm-editor-swatch{width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid var(--sm-line);border-radius:6px;overflow:hidden;background:var(--sm-paper);color:var(--sm-ink)}
+.sm-editor-swatch .sm-cover{aspect-ratio:1}
+.sm-editor-swatch[aria-pressed=true]{outline:2px solid var(--sm-accent);outline-offset:1px}
+.sm-editor-swatch[aria-pressed=true]:focus-visible{outline-offset:4px}
+.sm-editor-upload{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin-block-start:8px}
+.sm-editor-upload button{min-height:30px;padding:4px 8px;font-size:12px}
+.sm-editor-memory{display:flex;gap:8px;align-items:center;font-weight:650}
+.sm-editor-memory input{accent-color:var(--sm-accent);width:16px;height:16px;margin:0}
+.sm-editor-actions{display:flex;flex-wrap:wrap;gap:8px}
+.sm-feedback{color:var(--sm-accent);font-weight:650;position:sticky;bottom:10px;z-index:3;pointer-events:none;display:flex;justify-content:flex-end}
+.sm-feedback span:not(:empty){background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:8px;padding:7px 11px;margin-top:8px}
+.sm-feedback [role=alert]{color:var(--sm-danger)}
+.sm-library-settings{--dsw-alias-bg-layer-3:var(--sm-surface);--dsw-alias-label-primary:var(--sm-ink);--dsw-alias-label-tertiary:var(--sm-muted);--dsw-alias-border-l2:var(--sm-line)}
+.sm-library fieldset.sm-library-settings{padding:0;margin:0;border:0;min-inline-size:0}
+.sm-library-settings[hidden]{display:none}
+@container sm-library (min-width: 692px){
+  .sm-library-body{grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr)}
+  .sm-library-editor{padding:18px}
+}
+@container sm-library (width < 692px){
+  .sm-library-body:not(.is-editing) .sm-library-editor,.sm-library-body.is-editing .sm-library-shelf{display:none}
+  .sm-editor-close{display:inline-flex;justify-self:start}
+}
+@container sm-library (max-width: 360px){.sm-gallery{grid-template-columns:repeat(auto-fill,minmax(min(100%,116px),1fr));gap:9px}.sm-library-head{gap:9px}.sm-library-mark{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){.sm-library *{transition:none!important}.sm-card:hover{transform:none}}
 `;
     var tagId = "dsh-soul-md/main.css";
     if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId) + "]") === null) {
@@ -83,6 +177,7 @@ window.__ModuleLoader__.load({
 
     // ── locale ────────────────────────────────────────────────────────────
     var NS = "soulMd";
+    var PANEL_ID = "soul-md-character-library";
     var inject = ["slots", "locale", "configForms"];
 
     /**
@@ -179,29 +274,53 @@ window.__ModuleLoader__.load({
     }
     var zh = {
       nav: "人设卡",
+      libraryTitle: "角色卡库",
+      libraryDescription: "浏览角色、编辑人设，或为新会话指定默认角色。",
+      libraryCards: "角色卡",
+      librarySettings: "设置",
+      libraryCount: "共 {count} 张",
+      librarySearch: "搜索角色",
+      libraryNoCards: "你的角色卡库还是空的。创建第一张角色卡吧。",
+      libraryNoMatches: "没有找到匹配的角色。",
+      libraryNew: "新建角色",
+      libraryEdit: "编辑角色",
+      libraryChoose: "选择角色以查看人设与记忆设置。",
+      libraryDefault: "默认角色",
+      libraryReset: "撤销改动",
+      libraryClose: "返回角色卡库",
+      libraryDirty: "有未保存的改动",
+      libraryDiscard: "放弃这张角色卡的未保存改动？",
+      libraryCardExists: "这个名称已存在或为系统保留名称。",
+      libraryCardChanged: "角色卡已在其他位置更改。请撤销改动以加载最新内容。",
+      libraryCover: "封面",
+      libraryCoverAuto: "自动",
+      libraryCoverCustom: "自定义封面",
+      libraryCoverUpload: "选择图片",
+      libraryCoverUploadHint: "PNG、JPEG 或 WebP，最大 8 MB。图片会居中裁剪。",
+      libraryCoverProcessing: "正在处理封面…",
+      libraryCoverInvalid: "请选择 8 MB 以内的 PNG、JPEG 或 WebP 图片。",
+      libraryCoverFailed: "无法处理这张封面，请换一张图片。",
+      coverDawn: "晨曦",
+      coverTide: "深潮",
+      coverOrbit: "星轨",
+      coverGrove: "森林",
+      coverDune: "沙丘",
+      coverBloom: "花影",
       confirmDelete: '删除人设卡“{name}”？',
       invalidCardName: "请输入人设卡名称",
       invalidCardContent: "请输入人设卡内容",
       intro: "输入人设卡名称和内容，保存后插件自动管理。人设按会话选择 → 工作区人设 → 默认卡解析，可在新会话页或聊天标题栏切换。",
-      cardListTitle: "人设卡",
-      cardListHint: "卡片内容会注入系统提示词；可为每个会话单独选卡。",
       cardMemoryLabel: "记忆",
-      cardMemoryAria: "启用 {name} 的记忆",
       cardMemoryHint: "每张卡可单独关闭记忆：关闭后不再注入，也不能使用记忆工具；已有文件保留。当前会话中先前注入的内容仍可能存在，彻底隔离请新建会话。",
       showPersonaSwitcher: "显示会话人设选择器",
       showPersonaSwitcherHint: "更改后立即保存。关闭后新会话页和聊天标题栏都不显示；已有会话选择不受影响。",
       cardName: "人设卡名称",
-      cardNameHint: "给这张人设卡起个名字（如：希希芙、工作狂助手）。",
       cardContent: "人设卡内容（Markdown）",
       cardContentHint: "角色设定、说话风格、工作准则……AI 会用 soul_read / soul_update 自己读和演化这张卡。",
       saveCard: "保存人设卡",
       save: "保存",
-      editCard: "编辑",
       deleteCard: "删除",
       setDefault: "设为默认",
-      defaultBadge: "默认",
-      emptyCards: "还没有人设卡——先在上面保存一张吧。",
-      noActive: "（未设置默认卡，人设未启用）",
       activeHint: "没有会话级选择时使用的人设卡；选「不启用」则默认关闭人设。",
       noneOption: "不启用",
       autoOption: "自动（跟随工作区或默认卡）",
@@ -259,29 +378,53 @@ window.__ModuleLoader__.load({
     };
     var en = {
       nav: "Persona Card",
+      libraryTitle: "Character Library",
+      libraryDescription: "Browse your personas, edit their cards, and pick the default for new sessions.",
+      libraryCards: "Character cards",
+      librarySettings: "Settings",
+      libraryCount: "{count} cards",
+      librarySearch: "Search characters",
+      libraryNoCards: "Your library is empty. Create your first character card.",
+      libraryNoMatches: "No characters match your search.",
+      libraryNew: "New character",
+      libraryEdit: "Edit character",
+      libraryChoose: "Select a character to view its persona and memory settings.",
+      libraryDefault: "Default character",
+      libraryReset: "Revert changes",
+      libraryClose: "Back to character library",
+      libraryDirty: "Unsaved changes",
+      libraryDiscard: "Discard unsaved changes to this character card?",
+      libraryCardExists: "That name is already in use or reserved.",
+      libraryCardChanged: "This card changed elsewhere. Revert changes to load the latest version.",
+      libraryCover: "Cover",
+      libraryCoverAuto: "Automatic",
+      libraryCoverCustom: "Custom cover",
+      libraryCoverUpload: "Choose image",
+      libraryCoverUploadHint: "PNG, JPEG or WebP, up to 8 MB. The image is cropped to the center.",
+      libraryCoverProcessing: "Preparing cover…",
+      libraryCoverInvalid: "Choose a PNG, JPEG or WebP image up to 8 MB.",
+      libraryCoverFailed: "Could not prepare this cover. Try another image.",
+      coverDawn: "Daybreak",
+      coverTide: "Tide",
+      coverOrbit: "Orbit",
+      coverGrove: "Grove",
+      coverDune: "Dune",
+      coverBloom: "Bloom",
       confirmDelete: 'Delete persona card "{name}"?',
       invalidCardName: "Enter a persona card name",
       invalidCardContent: "Enter persona card content",
       intro: "Save a persona card and the plugin manages its files. Persona resolves as session choice > workspace persona > default card; choose one on the new-session page or in the conversation header.",
-      cardListTitle: "Persona cards",
-      cardListHint: "Card content is injected into the system prompt; choose one for each session.",
       cardMemoryLabel: "Memory",
-      cardMemoryAria: "Enable memory for {name}",
       cardMemoryHint: "Turn memory off per card to stop injection and memory-tool access; existing files are kept. Earlier content may remain in the current conversation, so start a new session for isolation.",
       showPersonaSwitcher: "Show the session persona selector",
       showPersonaSwitcherHint: "Changes save immediately. Turning this off hides both selectors and preserves existing session choices.",
       cardName: "Card name",
-      cardNameHint: "A name for this card (e.g. 希希芙, workaholic-assistant).",
       cardContent: "Card content (Markdown)",
       cardContentHint: "Role, speaking style, work rules… the AI reads and evolves this card itself via soul_read / soul_update.",
       saveCard: "Save card",
       save: "Save",
-      editCard: "Edit",
       deleteCard: "Delete",
       setDefault: "Set default",
-      defaultBadge: "default",
-      emptyCards: "No persona cards yet — save one above first.",
-      noActive: "(no default card; persona disabled)",
       activeHint: "The card used when a session has no explicit choice; pick \"disabled\" to turn the persona off by default.",
       noneOption: "Disabled",
       autoOption: "Auto (workspace or default)",
@@ -355,13 +498,103 @@ window.__ModuleLoader__.load({
     ];
     var MEMORY_DEFAULTS = { inject: true, scope: "persona", layered: true, coreSeparate: false, coreInjectMaxChars: 8000, recall: "keyword", recallPlacement: "context", indexMode: "all", compactionRecall: true, recallMaxTopics: 5, recallMaxChars: 1600, injectMaxChars: 8000, maxBytes: 1048576 };
 
+    // Line artwork adapted from kubai-icons-static 0.18.0 (MIT, see vendor/KUBAI-LICENSE).
+    var ICON_PATHS = {
+      book: ["M12 9A3 3 0 0 1 15 6H19.5A1.5 1.5 0 0 1 21 7.5V15.5A1.5 1.5 0 0 1 19.5 17H15A3 3 0 0 0 12 20A3 3 0 0 0 9 17H4.5A1.5 1.5 0 0 1 3 15.5V7.5A1.5 1.5 0 0 1 4.5 6H9A3 3 0 0 1 12 9Z", "M12 9L12 20"],
+      search: ["M4 10A6 6 0 1 1 16 10A6 6 0 1 1 4 10Z", "M14.243 14.243L20 20"],
+      plus: ["M12 4L12 20M4 12L20 12"],
+      check: ["M4 11.785L9.617 17.402L20 5.998"],
+      back: ["M20.7 12L4.7 12M9.7 17L4.7 12L9.7 7"]
+    };
+
+    function icon(name, size) {
+      return h("svg", { viewBox: "0 0 24 24", width: size, height: size, fill: "none", stroke: "currentColor",
+        strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, focusable: false },
+        ICON_PATHS[name].map(function (path) { return h("path", { key: path, d: path }); }));
+    }
+
+    var COVER_NAMES = { dawn: "coverDawn", tide: "coverTide", orbit: "coverOrbit", grove: "coverGrove", dune: "coverDune", bloom: "coverBloom" };
+    var COVER_IDS = Object.keys(COVER_NAMES);
+    var COVER_DATA_LIMIT = 72 * 1024;
+
+    function isCustomCover(value) {
+      return typeof value === "string" && value.length <= COVER_DATA_LIMIT
+        && /^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+    }
+
+    async function prepareCover(file) {
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 8 * 1024 * 1024) {
+        throw cardError("libraryCoverInvalid");
+      }
+      var bitmap = await createImageBitmap(file);
+      try {
+        var canvas = document.createElement("canvas");
+        var drawing = canvas.getContext("2d", { alpha: false });
+        var ratio = 512 / 452;
+        var cropWidth = Math.min(bitmap.width, bitmap.height * ratio);
+        var cropHeight = cropWidth / ratio;
+        for (var width of [512, 384]) {
+          canvas.width = width;
+          canvas.height = Math.round(width / ratio);
+          drawing.fillStyle = "#f7f4ed";
+          drawing.fillRect(0, 0, canvas.width, canvas.height);
+          drawing.drawImage(bitmap, (bitmap.width - cropWidth) / 2, (bitmap.height - cropHeight) / 2,
+            cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+          for (var quality of [0.84, 0.62]) {
+            var encoded = canvas.toDataURL("image/webp", quality);
+            if (!encoded.startsWith("data:image/webp")) encoded = canvas.toDataURL("image/jpeg", quality);
+            if (isCustomCover(encoded)) return encoded;
+          }
+        }
+        throw cardError("libraryCoverFailed");
+      } finally {
+        bitmap.close();
+      }
+    }
+
+    function coverArt(name, preset) {
+      var hash = 0;
+      for (var char of name) hash = (Math.imul(31, hash) + char.codePointAt(0)) >>> 0;
+      var id = Object.hasOwn(COVER_NAMES, preset) ? preset : COVER_IDS[hash % COVER_IDS.length];
+      return h("span", { className: "sm-cover", "data-cover": id, "aria-hidden": true },
+        h("span", { className: "sm-cover-sun" }), h("span", { className: "sm-cover-spark" }),
+        h("span", { className: "sm-cover-land" }), h("span", { className: "sm-cover-land" }),
+        isCustomCover(preset) ? h("img", { className: "sm-cover-image", key: preset, src: preset, alt: "",
+          onError: function (event) { event.currentTarget.hidden = true; } }) : null);
+    }
+
+    function cardValues(settings, name) {
+      var cover = settings.cardCovers?.[name];
+      return {
+        name: name,
+        content: name ? settings.cards?.[name] ?? "" : "",
+        cover: name && (Object.hasOwn(COVER_NAMES, cover) || isCustomCover(cover)) ? cover : "",
+        memory: !name || !settings.memory?.disabledCards?.includes(name)
+      };
+    }
+
+    function cardError(key) {
+      return Object.assign(new Error(key), { detailKey: key });
+    }
+
     function SoulSection(props) {
       useLocale(props.locale);
       var t = props.t;
       var scope = props.scope;
       var [snapshot, setSnapshot] = react.useState(function () { return scope.getSnapshot(); });
       var ready = snapshot.status === "ready" && snapshot.value !== void 0;
-      var [cardDraft, setCardDraft] = react.useState({ name: "", content: "" });
+      var [cardDraft, setCardDraft] = react.useState({});
+      var [selected, setSelected] = react.useState(null);
+      var [editing, setEditing] = react.useState(false);
+      var [showSettings, setShowSettings] = react.useState(false);
+      var [query, setQuery] = react.useState("");
+      var [readingCover, setReadingCover] = react.useState(false);
+      var coverInput = react.useRef(null);
+      var coverRead = react.useRef(null);
+      var editorTitle = react.useRef(null);
+      var newButton = react.useRef(null);
+      var editorTrigger = react.useRef(null);
+      var focusIntent = react.useRef(null);
       var [memDraft, setMemDraft] = react.useState({});
       var [skipDraft, setSkipDraft] = react.useState(null);
       var [templatesDraft, setTemplatesDraft] = react.useState(null);
@@ -386,6 +619,19 @@ window.__ModuleLoader__.load({
         return function () { alive = false; if (un) un(); };
       }, [scope]);
 
+      react.useEffect(function () {
+        return function () { coverRead.current = null; };
+      }, []);
+
+      react.useEffect(function () {
+        if (focusIntent.current === "editor") editorTitle.current?.focus();
+        if (focusIntent.current === "shelf") {
+          var trigger = editorTrigger.current;
+          (trigger?.isConnected ? trigger : newButton.current)?.focus();
+        }
+        focusIntent.current = null;
+      });
+
       if (snapshot.status === "unavailable") {
         return h("p", { className: "__sm_unavailable" }, t("unavailable"));
       }
@@ -397,7 +643,15 @@ window.__ModuleLoader__.load({
       var active = typeof value.active === "string" ? value.active : "";
       var wsList = Array.isArray(value.workspaceList) ? value.workspaceList : [];
       var wsMap = value.workspaces && typeof value.workspaces === "object" ? value.workspaces : {};
-      var disabledCards = Array.isArray(value.memory?.disabledCards) ? value.memory.disabledCards : [];
+      var cardKey = selected ?? (Object.hasOwn(cards, active) ? active : cardNames[0] ?? "");
+      var cardBase = cardValues(value, cardKey);
+      var card = { ...cardBase };
+      var touched = Object.keys(cardDraft);
+      touched.forEach(function (field) { card[field] = cardDraft[field].value; });
+      var dirty = touched.length > 0;
+      var locked = busy || readingCover || snapshot.writable === false;
+      var search = query.trim().toLocaleLowerCase();
+      var visibleCards = cardNames.filter(function (name) { return name.toLocaleLowerCase().includes(search); });
 
       function setNotice0() { setNotice(null); setError(null); }
 
@@ -429,57 +683,134 @@ window.__ModuleLoader__.load({
           writePending.current = false;
           setBusy(false); setSnapshot(scope.getSnapshot());
           setSwitcherDraft(null);
-          setError({ key: "error", detail: String(e && e.message || e) });
+          setError(e?.detailKey ? { key: "error", detailKey: e.detailKey } : { key: "error", detail: String(e && e.message || e) });
         });
       }
 
       function onWsChange(path, v) {
-        var next = Object.assign({}, wsMap);
-        if (v === "") delete next[path];
-        else next[path] = v;
-        runWrite([{ op: "set", path: ["workspaces"], value: next }]);
-      }
-
-      function onSaveCard() {
-        var name = String(cardDraft.name || "").trim();
-        var content = String(cardDraft.content || "");
-        if (!name) { setError({ key: "error", detailKey: "invalidCardName" }); return; }
-        if (!content.trim()) { setError({ key: "error", detailKey: "invalidCardContent" }); return; }
-        var next = Object.assign({}, cards);
-        next[name] = content;
-        runWrite([{ op: "set", path: ["cards"], value: next }], function () {
-          setCardDraft({ name: "", content: "" });
+        runWrite(function () {
+          var next = { ...scope.getSnapshot().value?.workspaces, [path]: v };
+          if (v === "") delete next[path];
+          return [{ op: "set", path: ["workspaces"], value: next }];
         });
       }
 
-      function onEditCard(name) {
-        setCardDraft({ name: name, content: cards[name] || "" });
+      function onSaveCard() {
+        var name = cardKey || card.name.trim();
+        if (!name) { setError({ key: "error", detailKey: "invalidCardName" }); return; }
+        if (!card.content.trim() && (!cardKey || cardDraft.content)) { setError({ key: "error", detailKey: "invalidCardContent" }); return; }
+        runWrite(function () {
+          var latest = scope.getSnapshot().value || {};
+          var latestCards = latest.cards || {};
+          if (!cardKey && (name === "none" || Object.hasOwn(latestCards, name))) throw cardError("libraryCardExists");
+          var latestCard = cardValues(latest, cardKey);
+          if (cardKey && (!Object.hasOwn(latestCards, cardKey) || touched.some(function (field) {
+            return latestCard[field] !== cardDraft[field].base && latestCard[field] !== cardDraft[field].value;
+          }))) throw cardError("libraryCardChanged");
+
+          var ops = [];
+          if (!cardKey || cardDraft.content) ops.push({ op: "set", path: ["cards"], value: { ...latestCards, [name]: card.content } });
+          if (cardDraft.cover) {
+            var covers = { ...latest.cardCovers, [name]: card.cover };
+            if (!card.cover) delete covers[name];
+            ops.push({ op: "set", path: ["cardCovers"], value: covers });
+          }
+          if (cardDraft.memory) {
+            var disabledCards = (latest.memory?.disabledCards || []).filter(function (item) { return item !== name; });
+            if (!card.memory) disabledCards.push(name);
+            ops.push({ op: "set", path: ["memory"], value: { ...latest.memory, disabledCards: disabledCards } });
+          }
+          return ops;
+        }, function () {
+          setSelected(name);
+          setCardDraft({});
+        });
+      }
+
+      function changeCard(field, next) {
+        if (selected === null) setSelected(cardKey);
+        setCardDraft(function (prev) {
+          var draft = { ...prev };
+          var base = prev[field]?.base ?? cardBase[field];
+          if (next === cardBase[field]) delete draft[field];
+          else draft[field] = { base: base, value: next };
+          return draft;
+        });
         setNotice0();
+      }
+
+      function onCoverFile(event) {
+        var file = event.currentTarget.files?.[0];
+        event.currentTarget.value = "";
+        if (!file || coverRead.current) return;
+        if (selected === null) setSelected(cardKey);
+        var request = {};
+        coverRead.current = request;
+        setReadingCover(true);
+        setNotice0();
+        prepareCover(file).then(function (image) {
+          if (coverRead.current === request) changeCard("cover", image);
+        }).catch(function (error) {
+          if (coverRead.current === request) setError({ key: "error", detailKey: error?.detailKey || "libraryCoverFailed" });
+        }).finally(function () {
+          if (coverRead.current !== request) return;
+          coverRead.current = null;
+          setReadingCover(false);
+        });
+      }
+
+      function onEditCard(name, event) {
+        if (name !== cardKey) {
+          if (dirty && !window.confirm(t("libraryDiscard"))) return;
+          setCardDraft({});
+          setNotice0();
+        }
+        if (event) editorTrigger.current = event.currentTarget;
+        if (!editing || name !== cardKey) focusIntent.current = "editor";
+        setSelected(name);
+        setEditing(true);
+      }
+
+      function closeEditor() {
+        if (dirty && !window.confirm(t("libraryDiscard"))) return;
+        setCardDraft({});
+        setNotice0();
+        setEditing(false);
+        focusIntent.current = "shelf";
       }
 
       function onDeleteCard(name) {
         if (!window.confirm(t("confirmDelete", { name: name }))) return;
-        var next = Object.assign({}, cards);
-        delete next[name];
-        // Deleting the active card also clears `active`. Both edits go in ONE
-        // batch: as two independent writes each carried its own revision fence
-        // and the second could be refused for a revision the first had just
-        // superseded.
-        var ops = [{ op: "set", path: ["cards"], value: next }];
-        if (name === active) ops.push({ op: "unset", path: ["active"] });
-        if (disabledCards.indexOf(name) !== -1) ops.push({ op: "set", path: ["memory"], value:
-          Object.assign({}, value.memory || {}, { disabledCards: disabledCards.filter(function (item) { return item !== name; }) }) });
-        runWrite(ops);
-      }
-
-      function onCardMemory(name, enabled) {
-        var next = disabledCards.filter(function (item) { return item !== name; });
-        if (!enabled) next.push(name);
-        runWrite([{ op: "set", path: ["memory"], value: Object.assign({}, value.memory || {}, { disabledCards: next }) }]);
+        runWrite(function () {
+          var latest = scope.getSnapshot().value || {};
+          var next = { ...latest.cards };
+          if (next[name] !== cards[name]) throw cardError("libraryCardChanged");
+          delete next[name];
+          var ops = [{ op: "set", path: ["cards"], value: next }];
+          var active = latest.active;
+          if (name === active) ops.push({ op: "unset", path: ["active"] });
+          if (Object.hasOwn(latest.cardCovers || {}, name)) {
+            var covers = { ...latest.cardCovers };
+            delete covers[name];
+            ops.push({ op: "set", path: ["cardCovers"], value: covers });
+          }
+          if (latest.memory?.disabledCards?.includes(name)) ops.push({ op: "set", path: ["memory"], value: {
+            ...latest.memory, disabledCards: latest.memory.disabledCards.filter(function (item) { return item !== name; })
+          } });
+          return ops;
+        }, function () {
+          setCardDraft({});
+          setSelected(null);
+          setEditing(false);
+          focusIntent.current = "shelf";
+        });
       }
 
       function onSetActive(name) {
-        runWrite([{ op: "set", path: ["active"], value: name }]);
+        runWrite(function () {
+          if (!Object.hasOwn(scope.getSnapshot().value?.cards || {}, name)) throw cardError("libraryCardChanged");
+          return [{ op: "set", path: ["active"], value: name }];
+        });
       }
 
       function skipValue() { return skipDraft !== null ? skipDraft : Boolean(value.skipSubagents ?? true); }
@@ -521,166 +852,207 @@ window.__ModuleLoader__.load({
         var next = memNext();
         if (!next) { setError({ key: "error", detailKey: "invalidMemoryNumber" }); return; }
         var base = memBase();
+        var changes = {};
+        Object.keys(next).forEach(function (field) {
+          if (next[field] !== base[field]) changes[field] = next[field];
+        });
         var nextSkip = skipValue();
         var baseSkip = Boolean(value.skipSubagents ?? true);
         var nextTemplates = templatesValue();
         var baseTemplates = Boolean(value.allowTemplates);
-        if (JSON.stringify(next) === JSON.stringify(base) && nextSkip === baseSkip && nextTemplates === baseTemplates) {
-          setBusy(false); setNotice({ key: "saved" });
-          return;
-        }
-        var ops = [];
-        if (JSON.stringify(next) !== JSON.stringify(base)) ops.push({ op: "set", path: ["memory"], value: Object.assign({}, value.memory || {}, next) });
-        if (nextSkip !== baseSkip) ops.push({ op: "set", path: ["skipSubagents"], value: nextSkip });
-        if (nextTemplates !== baseTemplates) ops.push({ op: "set", path: ["allowTemplates"], value: nextTemplates });
+        var ops = function () {
+          var updates = [];
+          var latest = scope.getSnapshot().value || {};
+          if (Object.keys(changes).length) updates.push({ op: "set", path: ["memory"], value: { ...latest.memory, ...changes } });
+          if (nextSkip !== baseSkip) updates.push({ op: "set", path: ["skipSubagents"], value: nextSkip });
+          if (nextTemplates !== baseTemplates) updates.push({ op: "set", path: ["allowTemplates"], value: nextTemplates });
+          return updates;
+        };
         runWrite(ops, function () { setMemDraft(function () { return {}; }); setSkipDraft(null); setTemplatesDraft(null); });
       }
 
-      return h("div", { className: "__sm_root dsh-flat" },
-        h("p", { className: "__sm_hint", style: { margin: "0 0 4px" } }, t("intro")),
-
-        // ── card form ────────────────────────────────────────────────────
-        h("div", { className: "__sm_group" },
-          h("label", { className: "__sm_field" },
-            h("span", { className: "__sm_label" }, t("cardName")),
-            h("span", { className: "__sm_hint" }, t("cardNameHint")),
-            h("input", { className: "__sm_input", type: "text", value: cardDraft.name, placeholder: t("cardNamePlaceholder"), onChange: function (e) { setCardDraft(function (p) { return Object.assign({}, p, { name: e.target.value }); }); setNotice0(); } })
+      function renderShelf() {
+        return h("section", { className: "sm-library-shelf", "aria-label": t("libraryCards") },
+          h("div", { className: "sm-library-tools" },
+            h("p", { className: "sm-subtle", "aria-live": "polite" }, t("libraryCount", { count: visibleCards.length })),
+            cardNames.length > 0 ? h("label", { className: "sm-library-search" }, icon("search", 16),
+              h("input", { type: "search", value: query, "aria-label": t("librarySearch"), placeholder: t("librarySearch"),
+                onChange: function (e) { setQuery(e.target.value); } })) : null,
+            h("button", { type: "button", className: "sm-button is-primary", ref: newButton, disabled: locked,
+              onClick: function (event) { onEditCard("", event); } }, icon("plus", 16), t("libraryNew"))
           ),
-          h("label", { className: "__sm_field" },
-            h("span", { className: "__sm_label" }, t("cardContent")),
-            h("span", { className: "__sm_hint" }, t("cardContentHint")),
-            h("textarea", { className: "__sm_input __sm_textarea", value: cardDraft.content, onChange: function (e) { setCardDraft(function (p) { return Object.assign({}, p, { content: e.target.value }); }); setNotice0(); } })
-          ),
-          h("div", { className: "__sm_actions" },
-            h("button", { type: "button", className: "__sm_btn __sm_btnPrimary", onClick: onSaveCard, disabled: busy }, t("saveCard")),
-            notice ? h("span", { className: "__sm_status" }, messageText(t, notice)) : null,
-            busy ? h("span", { className: "__sm_status" }, t("saving")) : null,
-            error ? h("span", { className: "__sm_error" }, messageText(t, error)) : null
-          )
-        ),
+          visibleCards.length ? h("ul", { className: "sm-gallery" }, visibleCards.map(function (name) {
+            var preview = cards[name].split(/\r?\n/).find(function (line) { return line.trim(); });
+            return h("li", { key: name },
+              h("button", { type: "button", className: "sm-card", "aria-pressed": name === cardKey, disabled: busy || readingCover,
+                onClick: function (event) { onEditCard(name, event); } },
+                coverArt(name, value.cardCovers?.[name]),
+                h("span", { className: "sm-card-copy" },
+                  h("span", { className: "sm-card-name" }, name),
+                  name === active ? h("span", { className: "sm-card-default" }, icon("check", 12), t("libraryDefault")) : null,
+                  preview ? h("span", { className: "sm-card-preview" }, preview.trim().replace(/^#{1,6}\s+/, "")) : null)));
+          })) : h("div", { className: "sm-library-empty" }, icon("book", 25),
+            t(cardNames.length ? "libraryNoMatches" : "libraryNoCards"))
+        );
+      }
 
-        // ── card list + default picker ───────────────────────────────────
-        h("div", { className: "__sm_group" },
-          h("p", { className: "__sm_label", style: { margin: 0 } }, t("cardListTitle")),
-          h("p", { className: "__sm_hint", style: { margin: "0 0 2px" } }, t("cardListHint")),
-          h("p", { className: "__sm_hint" }, t("cardMemoryHint")),
-          h("label", { className: "__sm_field" },
-            h("span", { className: "__sm_row" },
-              h("input", { className: "__sm_check", type: "checkbox", checked: switcherDraft !== null ? switcherDraft : value.showPersonaSwitcher !== false, disabled: busy, onChange: function (e) {
-                if (writePending.current) return;
-                var checked = e.target.checked;
-                setSwitcherDraft(checked);
-                runWrite([{ op: "set", path: ["showPersonaSwitcher"], value: checked }], function () { setSwitcherDraft(null); });
-              } }),
-              h("span", { className: "__sm_label" }, t("showPersonaSwitcher"))
+      function renderEditor() {
+        if (!editing && !cardKey) return h("div", { className: "sm-library-editor sm-subtle" }, t("libraryChoose"));
+        var exists = Object.hasOwn(cards, cardKey);
+        return h("form", { className: "sm-library-editor", onSubmit: function (event) {
+          event.preventDefault();
+          if (!locked && dirty) onSaveCard();
+        } },
+          h("button", { type: "button", className: "sm-button sm-editor-close", onClick: closeEditor, disabled: busy || readingCover }, icon("back", 15), t("libraryClose")),
+          h("div", { className: "sm-editor-head" }, coverArt(card.name, card.cover),
+            h("div", null, exists ? h("p", { className: "sm-subtle" }, t("libraryEdit")) : null,
+              h("h2", { ref: editorTitle, tabIndex: -1 }, exists ? cardKey : t("libraryNew")),
+              exists && cardKey === active ? h("span", { className: "sm-card-default" }, icon("check", 12), t("libraryDefault")) : null)),
+          !cardKey ? h("label", { className: "sm-editor-field" }, t("cardName"),
+            h("input", { type: "text", value: card.name, disabled: locked, placeholder: t("cardNamePlaceholder"),
+              onChange: function (event) { changeCard("name", event.target.value); } })) : null,
+          h("label", { className: "sm-editor-field" }, t("cardContent"),
+            h("textarea", { value: card.content, disabled: locked, spellCheck: false,
+              onChange: function (event) { changeCard("content", event.target.value); } }),
+            h("span", { className: "sm-subtle" }, t("cardContentHint"))),
+          h("fieldset", { className: "sm-editor-covers", disabled: locked },
+            h("legend", null, t("libraryCover")),
+            h("div", { className: "sm-editor-swatches" }, [""].concat(COVER_IDS).map(function (id) {
+              var label = t(COVER_NAMES[id] || "libraryCoverAuto");
+              return h("button", { key: id, type: "button", className: "sm-editor-swatch", "aria-label": label,
+                title: label, "aria-pressed": id === card.cover, onClick: function () { changeCard("cover", id); } },
+                id ? coverArt("", id) : icon("book", 17));
+            })),
+            h("p", { className: "sm-subtle" }, t(isCustomCover(card.cover) ? "libraryCoverCustom" : COVER_NAMES[card.cover] || "libraryCoverAuto")),
+            h("div", { className: "sm-editor-upload" },
+              h("button", { type: "button", className: "sm-button", onClick: function () { coverInput.current?.click(); } },
+                icon("plus", 14), t("libraryCoverUpload")),
+              h("input", { ref: coverInput, type: "file", accept: "image/png,image/jpeg,image/webp", hidden: true, onChange: onCoverFile }),
+              h("p", { className: "sm-subtle" }, t("libraryCoverUploadHint")))),
+          h("label", { className: "sm-editor-memory" }, h("input", { type: "checkbox", checked: card.memory, disabled: locked,
+            onChange: function (event) { changeCard("memory", event.target.checked); } }), t("cardMemoryLabel")),
+          h("p", { className: "sm-subtle" }, t("cardMemoryHint")),
+          h("div", { className: "sm-editor-actions" },
+            h("button", { type: "submit", className: "sm-button is-primary", disabled: locked || !dirty }, t("saveCard")),
+            dirty ? h("button", { type: "button", className: "sm-button", disabled: busy || readingCover, onClick: function () { setCardDraft({}); setNotice0(); } }, t("libraryReset")) : null,
+            exists && cardKey !== active ? h("button", { type: "button", className: "sm-button", disabled: locked || dirty, onClick: function () { onSetActive(cardKey); } }, t("setDefault")) : null,
+            exists ? h("button", { type: "button", className: "sm-button is-danger", disabled: locked || dirty, onClick: function () { onDeleteCard(cardKey); } }, t("deleteCard")) : null),
+          dirty ? h("p", { className: "sm-subtle" }, t("libraryDirty")) : null
+        );
+      }
+
+      function renderSettings() {
+        return h("fieldset", { className: "__sm_root dsh-flat sm-library-settings", hidden: !showSettings, disabled: locked },
+          h("p", { className: "__sm_hint" }, t("intro")),
+
+          h("div", { className: "__sm_group" },
+            h("label", { className: "__sm_field" },
+              h("span", { className: "__sm_row" },
+                h("input", { className: "__sm_check", type: "checkbox", checked: switcherDraft !== null ? switcherDraft : value.showPersonaSwitcher !== false, disabled: busy, onChange: function (e) {
+                  if (writePending.current) return;
+                  var checked = e.target.checked;
+                  setSwitcherDraft(checked);
+                  runWrite([{ op: "set", path: ["showPersonaSwitcher"], value: checked }], function () { setSwitcherDraft(null); });
+                } }),
+                h("span", { className: "__sm_label" }, t("showPersonaSwitcher"))
+              ),
+              h("span", { className: "__sm_hint" }, t("showPersonaSwitcherHint"))
             ),
-            h("span", { className: "__sm_hint" }, t("showPersonaSwitcherHint")),
-            error ? h("span", { className: "__sm_error", role: "alert" }, messageText(t, error)) : null
-          ),
-          h("label", { className: "__sm_field" },
-            h("span", { className: "__sm_label" }, t("defaultBadge")),
-            h("span", { className: "__sm_hint" }, t("activeHint")),
-            h("select", { className: "__sm_input", value: active || "", disabled: busy, onChange: function (e) { var v = e.target.value; if (!v) runWrite([{ op: "unset", path: ["active"] }]); else onSetActive(v); } },
-              h("option", { value: "" }, t("noneOption")),
-              cardNames.map(function (n) { return h("option", { key: n, value: n }, n); })
+            h("label", { className: "__sm_field" },
+              h("span", { className: "__sm_label" }, t("libraryDefault")),
+              h("span", { className: "__sm_hint" }, t("activeHint")),
+              h("select", { className: "__sm_input", value: active || "", disabled: busy, onChange: function (e) { var v = e.target.value; if (!v) runWrite([{ op: "unset", path: ["active"] }]); else onSetActive(v); } },
+                h("option", { value: "" }, t("noneOption")),
+                cardNames.map(function (n) { return h("option", { key: n, value: n }, n); })
+              )
             )
           ),
-          cardNames.length === 0
-            ? h("p", { className: "__sm_hint" }, t("emptyCards"))
-            : h("div", { className: "__sm_cardList" },
-                cardNames.map(function (n) {
-                  var preview = String(cards[n] || "").split("\n").filter(Boolean)[0] || "";
-                  return h("div", { key: n, className: "__sm_cardRow" },
-                    h("span", { className: "__sm_cardName", title: n }, n),
-                    n === active ? h("span", { className: "__sm_badge" }, t("defaultBadge")) : null,
-                    h("span", { className: "__sm_cardPreview" }, preview),
-                    h("label", { className: "__sm_cardMemory" },
-                      h("input", { className: "__sm_check", type: "checkbox", checked: disabledCards.indexOf(n) === -1,
-                        disabled: busy, "aria-label": t("cardMemoryAria", { name: n }),
-                        onChange: function (e) { onCardMemory(n, e.target.checked); } }),
-                      h("span", null, t("cardMemoryLabel"))
-                    ),
-                    h("button", { type: "button", className: "__sm_btn", onClick: function () { onEditCard(n); }, disabled: busy }, t("editCard")),
-                    n === active ? null : h("button", { type: "button", className: "__sm_btn", onClick: function () { onSetActive(n); }, disabled: busy }, t("setDefault")),
-                    h("button", { type: "button", className: "__sm_btn __sm_btnDanger", onClick: function () { onDeleteCard(n); }, disabled: busy }, t("deleteCard"))
-                  );
-                })
-              )
-        ),
 
-        // ── per-workspace persona mapping ────────────────────────────────
-        h("div", { className: "__sm_group" },
-          h("p", { className: "__sm_label", style: { margin: 0 } }, t("wsTitle")),
-          h("p", { className: "__sm_hint", style: { margin: "0 0 2px" } }, t("wsHint")),
-          wsList.length === 0
-            ? h("p", { className: "__sm_hint" }, t("wsEmpty"))
-            : h("div", { className: "__sm_cardList" },
-                wsList.map(function (ws) {
-                  var current = wsMap[ws.path] || "";
-                  if (current && current !== "none" && !(current in cards)) current = "";
-                  return h("label", { key: ws.path, className: "__sm_field" },
-                    h("span", { className: "__sm_label", title: ws.path }, (ws.title || ws.path)),
-                    h("select", { className: "__sm_input", value: current, disabled: busy, onChange: function (e) { onWsChange(ws.path, e.target.value); } },
-                      h("option", { value: "" }, t("wsFollow")),
-                      h("option", { value: "none" }, t("noneOption")),
-                      cardNames.map(function (n) { return h("option", { key: n, value: n }, n); })
-                    )
-                  );
-                })
+          // ── per-workspace persona mapping ────────────────────────────────
+          h("div", { className: "__sm_group" },
+            h("p", { className: "__sm_label", style: { margin: 0 } }, t("wsTitle")),
+            h("p", { className: "__sm_hint", style: { margin: "0 0 2px" } }, t("wsHint")),
+            wsList.length === 0
+              ? h("p", { className: "__sm_hint" }, t("wsEmpty"))
+              : h("div", { className: "__sm_cardList" },
+                  wsList.map(function (ws) {
+                    var current = wsMap[ws.path] || "";
+                    if (current && current !== "none" && !(current in cards)) current = "";
+                    return h("label", { key: ws.path, className: "__sm_field" },
+                      h("span", { className: "__sm_label", title: ws.path }, (ws.title || ws.path)),
+                      h("select", { className: "__sm_input", value: current, disabled: busy, onChange: function (e) { onWsChange(ws.path, e.target.value); } },
+                        h("option", { value: "" }, t("wsFollow")),
+                        h("option", { value: "none" }, t("noneOption")),
+                        cardNames.map(function (n) { return h("option", { key: n, value: n }, n); })
+                      )
+                    );
+                  })
+                )
+          ),
+
+          // ── memory (plugin-managed) ──────────────────────────────────────
+          h("div", { className: "__sm_group" },
+            h("p", { className: "__sm_label", style: { margin: 0 } }, t("memoryTitle")),
+            h("p", { className: "__sm_hint", style: { margin: "0 0 2px" } }, t("memoryIntro")),
+            h("label", { className: "__sm_field" },
+              h("span", { className: "__sm_row" },
+                h("input", { className: "__sm_check", type: "checkbox", checked: skipValue(), onChange: function (e) { setSkipDraft(e.target.checked); setNotice0(); } }),
+                h("span", { className: "__sm_label" }, t("fieldSkipSubagents"))
               ),
-          error ? h("span", { className: "__sm_error", role: "alert" }, messageText(t, error)) : null
-        ),
-
-        // ── memory (plugin-managed) ──────────────────────────────────────
-        h("div", { className: "__sm_group" },
-          h("p", { className: "__sm_label", style: { margin: 0 } }, t("memoryTitle")),
-          h("p", { className: "__sm_hint", style: { margin: "0 0 2px" } }, t("memoryIntro")),
-          h("label", { className: "__sm_field" },
-            h("span", { className: "__sm_row" },
-              h("input", { className: "__sm_check", type: "checkbox", checked: skipValue(), onChange: function (e) { setSkipDraft(e.target.checked); setNotice0(); } }),
-              h("span", { className: "__sm_label" }, t("fieldSkipSubagents"))
+              h("span", { className: "__sm_hint" }, t("skipSubagentsHint"))
             ),
-            h("span", { className: "__sm_hint" }, t("skipSubagentsHint"))
-          ),
-          h("label", { className: "__sm_field" },
-            h("span", { className: "__sm_row" },
-              h("input", { className: "__sm_check", type: "checkbox", checked: templatesValue(), onChange: function (e) { setTemplatesDraft(e.target.checked); setNotice0(); } }),
-              h("span", { className: "__sm_label" }, t("fieldAllowTemplates"))
+            h("label", { className: "__sm_field" },
+              h("span", { className: "__sm_row" },
+                h("input", { className: "__sm_check", type: "checkbox", checked: templatesValue(), onChange: function (e) { setTemplatesDraft(e.target.checked); setNotice0(); } }),
+                h("span", { className: "__sm_label" }, t("fieldAllowTemplates"))
+              ),
+              h("span", { className: "__sm_hint" }, t("allowTemplatesHint"))
             ),
-            h("span", { className: "__sm_hint" }, t("allowTemplatesHint"))
-          ),
-          MEMORY_FIELDS.map(function (f) {
-            if (f.type === "select") {
+            MEMORY_FIELDS.map(function (f) {
+              if (f.type === "select") {
+                return h("label", { key: f.key, className: "__sm_field" },
+                  h("span", { className: "__sm_label" }, t(f.label)),
+                  h("select", { className: "__sm_input", value: memDraftValue(f), onChange: function (e) { setMemField(f, e.target.value); } },
+                    f.options.map(function (option) { return h("option", { key: option[0], value: option[0] }, t(option[1])); })),
+                  f.hint ? h("span", { className: "__sm_hint" }, t(f.hint)) : null
+                );
+              }
+              if (f.type === "checkbox") {
+                return h("label", { key: f.key, className: "__sm_field" },
+                  h("span", { className: "__sm_row" },
+                    h("input", { className: "__sm_check", type: "checkbox", checked: Boolean(memDraftValue(f)), onChange: function (e) { setMemField(f, e.target.checked); } }),
+                    h("span", { className: "__sm_label" }, t(f.label))
+                  ),
+                  f.hint ? h("span", { className: "__sm_hint" }, t(f.hint)) : null
+                );
+              }
               return h("label", { key: f.key, className: "__sm_field" },
                 h("span", { className: "__sm_label" }, t(f.label)),
-                h("select", { className: "__sm_input", value: memDraftValue(f), onChange: function (e) { setMemField(f, e.target.value); } },
-                  f.options.map(function (option) { return h("option", { key: option[0], value: option[0] }, t(option[1])); })),
+                h("input", { className: "__sm_input", type: "number", min: 1, max: f.max, step: 1, value: memDraftValue(f), onChange: function (e) { setMemField(f, e.target.value); } }),
                 f.hint ? h("span", { className: "__sm_hint" }, t(f.hint)) : null
               );
-            }
-            if (f.type === "checkbox") {
-              return h("label", { key: f.key, className: "__sm_field" },
-                h("span", { className: "__sm_row" },
-                  h("input", { className: "__sm_check", type: "checkbox", checked: Boolean(memDraftValue(f)), onChange: function (e) { setMemField(f, e.target.checked); } }),
-                  h("span", { className: "__sm_label" }, t(f.label))
-                ),
-                f.hint ? h("span", { className: "__sm_hint" }, t(f.hint)) : null
-              );
-            }
-            return h("label", { key: f.key, className: "__sm_field" },
-              h("span", { className: "__sm_label" }, t(f.label)),
-              h("input", { className: "__sm_input", type: "number", min: 1, max: f.max, step: 1, value: memDraftValue(f), onChange: function (e) { setMemField(f, e.target.value); } }),
-              f.hint ? h("span", { className: "__sm_hint" }, t(f.hint)) : null
-            );
-          }),
-          h("div", { className: "__sm_actions" },
-            h("button", { type: "button", className: "__sm_btn __sm_btnPrimary", onClick: onSaveMemory, disabled: busy }, t("save")),
-            notice ? h("span", { className: "__sm_status" }, messageText(t, notice)) : null,
-            busy ? h("span", { className: "__sm_status" }, t("saving")) : null,
-            error ? h("span", { className: "__sm_error" }, messageText(t, error)) : null
+            }),
+            h("div", { className: "__sm_actions" },
+              h("button", { type: "button", className: "__sm_btn __sm_btnPrimary", onClick: onSaveMemory, disabled: busy }, t("save"))
+            )
           )
-        )
-      );
+        );
+      }
+
+      return h("section", { className: "sm-library " + (props.panel ? "is-panel" : "is-embedded"), "aria-label": t("libraryTitle") },
+        h("div", { className: "sm-library-inner" },
+          h("header", { className: "sm-library-head" },
+            h("span", { className: "sm-library-mark" }, icon("book", 24)),
+            h("div", null, h(props.panel ? "h1" : "h2", null, t("libraryTitle")), h("p", null, t("libraryDescription")))),
+          h("nav", { className: "sm-library-nav", "aria-label": t("libraryTitle") },
+            h("button", { type: "button", "aria-pressed": !showSettings, onClick: function () { setShowSettings(false); setNotice0(); } }, t("libraryCards")),
+            h("button", { type: "button", "aria-pressed": showSettings, onClick: function () { setShowSettings(true); setNotice0(); } }, t("librarySettings"))),
+          h("div", { className: "sm-library-body" + (editing ? " is-editing" : ""), hidden: showSettings }, renderShelf(), renderEditor()),
+          renderSettings(),
+          h("div", { className: "sm-feedback" },
+            h("span", { role: "status" }, busy ? t("saving") : readingCover ? t("libraryCoverProcessing") : messageText(t, notice)),
+            error ? h("span", { role: "alert" }, messageText(t, error)) : null)
+        ));
     }
 
     // ── per-session persona switcher ───────────────────────────────────────
@@ -803,6 +1175,17 @@ window.__ModuleLoader__.load({
           locale: NS
         }, function (props) {
           return h(SoulSection, Object.assign({}, props, { scope: scope, write: write, t: t, locale: ctx.locale }));
+        });
+      });
+      ctx.slots.inject("main", function () {
+        ctx.slots.register({ name: "main", key: PANEL_ID, locale: NS }, function () {
+          return h(SoulSection, { panel: true, scope: scope, write: write, t: t, locale: ctx.locale });
+        });
+        return ctx.slots.inject("sidebar.panellist", function () {
+          return ctx.slots.register({ name: "sidebar.panellist", id: PANEL_ID, order: 35,
+            label: function () { return t("libraryTitle"); }, locale: NS }, function (props) {
+            return icon("book", props.size || 18);
+          });
         });
       });
       ctx.slots.inject("conversation.session.header.actions", function () {

@@ -51,3 +51,11 @@
 - Real DSH system-prompt assemblers from 0.2.0-rc.2, 0.2.1-rc.3 and 0.2.1-rc.5 passed the integration suite, including agent-scoped model selection for context, system and disabled recall configurations. These are assembler tests, not full-host tests for every version.
 - An isolated 0.2.1-rc.5 Web host with a synthetic provider received the newly selected model and provider after same-provider and cross-provider switches. The packaged plugin passed the same tests. A separate synthetic host verified disabled and enabled cards, the four memory tools, persona injection and tool access, and preservation of global memory.
 - The tarball installed through the official CLI into an isolated Web profile, composed successfully and served an authenticated HTTP 200 response. Component tests cover the settings controls; native Desktop and real cloud model calls were not exercised.
+
+## 2026-11-29: Character Library for issue #30 (local, unreleased)
+
+- Official DSH Web 0.2.2-rc.5 loaded the packed plugin in an isolated profile and opened **Character Library** from the actual sidebar. Browser checks covered searching, keyboard navigation, Markdown and cover edits, per-card memory, default selection, settings writes and persistence after reload. The Plugins detail page opened the same library with the saved data.
+- Official DSH Web 0.2.0-rc.2 opened the same sidebar panel and retained a synthetic persona and its cover after reload. The installed official Windows Desktop 0.2.2-rc.5 package contains the same `sidebar.panellist`, `main` and `plugins.bundle.config` extension points. Interactive Desktop verification was not performed.
+- Both Web versions previewed a local PNG as a 512 px compressed custom cover, confirmed the save, and showed the image in the gallery and editor after reload. The oldest Web version also restored an automatic cover after saving and reloading.
+- Orca browser captures cover wide light and dark layouts, settings, and the 390 px gallery and editor. The narrow flow restored keyboard focus to the selected card, and reduced-motion emulation disabled the card transition.
+- `npm test` passed 103 tests. The packed tarball contains `client.js`, `index.js`, and the Kubai MIT notice.

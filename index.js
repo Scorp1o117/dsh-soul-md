@@ -66,6 +66,8 @@ const Config = z.object({
   // ── v0.5: plugin-managed persona cards ───────────────────────────────────
   /** Persona cards: card name -> markdown content. */
   cards: z.dict(z.string(), z.string()).default({}),
+  /** Optional cover preset IDs or compact image data URLs, indexed by card name. */
+  cardCovers: z.dict(z.string(), z.string()).default({}),
   /** Default card name (used when the session has no explicit choice). */
   active: z.string().default(""),
   /** Per-session choice: sessionId -> card name, "none", or "" (follow default). */
