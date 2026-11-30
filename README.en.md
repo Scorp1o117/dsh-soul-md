@@ -38,6 +38,18 @@ Replace `desktop` with `web` for Web. Restart DSH and open **Character Library**
 
 ## Memory and settings
 
+### Appearance
+
+Under **Character Library → Settings → Appearance**, Soul MD can follow the DSH theme or use explicit light, dark, and saved custom themes. The choice applies to both the sidebar library and the plugin details entry.
+
+Paste a theme into **Paste theme JSON** and select **Import and activate**. A theme has `version: 1`, a unique `name` of 1–48 characters, a `base` of `light` or `dark`, and a `colors` object with at least one color.
+
+```json
+{"version":1,"name":"Tundra","base":"light","colors":{"primary":"#315846"}}
+```
+
+Supported color keys are `background`, `surface`, `text`, `muted`, `border`, `selection` (selected and secondary controls), `primary` (primary action), and `focus`. Use `#RRGGBB` for each color. Omitted colors inherit from `base`. You can save up to 12 custom themes. **Copy prompt for DSH Agent** copies instructions for generating JSON you can import.
+
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | `showPersonaSwitcher` | `true` | Show the new-session and conversation-header selectors; hiding them preserves existing session choices |

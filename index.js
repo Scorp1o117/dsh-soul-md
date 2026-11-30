@@ -61,6 +61,17 @@ const CHOICE_NONE = "none";
 /** Managed memory directory under the dsh home. */
 const MEMORY_DIR = join("soul-md", "memory");
 
+const themeColor = z.string().pattern(/^#[0-9a-f]{6}$/i);
+const customTheme = z.object({
+  version: z.const(1),
+  name: z.string().pattern(/^[^\u0000-\u001f\u007f]{1,48}$/),
+  base: z.union([z.const("light"), z.const("dark")]),
+  colors: z.object({
+    background: themeColor, surface: themeColor, text: themeColor, muted: themeColor,
+    border: themeColor, selection: themeColor, primary: themeColor, focus: themeColor,
+  }),
+});
+
 /** Runtime schema for the soul-md row. */
 const Config = z.object({
   // ── v0.5: plugin-managed persona cards ───────────────────────────────────
@@ -74,6 +85,11 @@ const Config = z.object({
   sessions: z.dict(z.string(), z.string()).default({}),
   /** Show the session persona selector in the conversation header. */
   showPersonaSwitcher: z.boolean().default(true),
+  /** Appearance is shared by both Soul MD entry points. Older settings follow the host. */
+  appearance: z.object({
+    selection: z.string().pattern(/^(host|light|dark|custom:[^\u0000-\u001f\u007f]{1,48})$/).default("host"),
+    themes: z.array(customTheme).max(12).default([]),
+  }),
   /** Per-workspace choice: workspace path -> card name, "none", or "" (follow default). */
   workspaces: z.dict(z.string(), z.string()).default({}),
   /** Read-only workspace list (path + title), maintained by the host for the UI. */

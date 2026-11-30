@@ -16,99 +16,86 @@ window.__ModuleLoader__.load({
     var h = react.createElement;
 
     // ── CSS (theme tokens) ────────────────────────────────────────────────
-    var CSS = ".__sm_root{max-width:640px;display:flex;flex-direction:column;gap:10px}" +
-      ".__sm_field{display:flex;flex-direction:column;gap:4px}" +
-      ".__sm_label{font-size:12px;font-weight:600;color:var(--dsw-alias-label-primary);display:flex;align-items:center;gap:6px}" +
-      ".__sm_hint{font-size:11px;color:var(--dsw-alias-label-tertiary)}" +
-      ".__sm_input{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-3);font:inherit;color:var(--dsw-alias-label-primary);border-radius:8px;padding:6px 10px;font-size:13px;box-sizing:border-box;width:100%}" +
-      ".__sm_row{display:flex;align-items:center;gap:8px}" +
-      ".__sm_check{accent-color:var(--dsw-alias-state-business-primary)}" +
-      ".__sm_actions{display:flex;gap:8px;align-items:center;margin-top:4px}" +
-      ".__sm_btn{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-primary);border-radius:8px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}" +
-      ".__sm_btn:hover:not(:disabled){border-color:var(--dsw-alias-state-business-primary)}" +
-      ".__sm_btn:disabled{opacity:.5;cursor:default}" +
-      ".__sm_btnPrimary{border-color:var(--dsw-alias-state-business-primary, #3964fe);background:var(--dsw-alias-state-business-primary, #3964fe);color:#fff}" +
+    var CSS =
       ".__sm_status{font-size:12px;color:var(--dsw-alias-label-tertiary)}" +
       ".__sm_error{font-size:12px;color:var(--dsw-alias-state-error-primary)}" +
       ".__sm_unavailable{font-size:13px;color:var(--dsw-alias-label-tertiary)}" +
-      ".__sm_group{border:1px solid var(--dsw-alias-border-l2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}" +
-      ".__sm_cardList{display:flex;flex-direction:column;gap:6px}" +
       ".__sm_switch{display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-right:8px}" +
       ".__sm_switchLabel{color:var(--dsw-alias-label-tertiary);white-space:nowrap}" +
       ".__sm_switchSelect{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-primary);border-radius:8px;padding:3px 6px;font:inherit;font-size:12px;max-width:180px}" +
       ".__sm_switchHero{margin-right:0;min-width:0}.__sm_switchHero .__sm_switchSelect{max-width:140px;min-width:0}";
-    // Scoped flat controls retain native keyboard and form behavior.
     CSS += `
-.dsh-flat.__sm_root{width:100%;max-width:720px;gap:14px;font-size:13px;line-height:1.65;color:var(--dsw-alias-label-primary);--flat-accent:var(--dsw-alias-state-business-primary,#3964fe);--flat-border:var(--dsw-alias-border-l2,#dce2eb)}
-.dsh-flat.__sm_root *{box-sizing:border-box;min-width:0}
-.dsh-flat.__sm_root p{margin:0}
-.dsh-flat.__sm_root label[class$="_field"]{gap:7px}
-.dsh-flat.__sm_root [class$="_label"]{font-size:13px;font-weight:500}
-.dsh-flat.__sm_root [class$="_hint"]{font-size:12px;line-height:1.65}
-.dsh-flat.__sm_root input:not([type=checkbox]),.dsh-flat.__sm_root select,.dsh-flat.__sm_root textarea{width:100%;border:1px solid var(--flat-border);border-radius:6px;background:var(--dsw-alias-bg-layer-3);color:inherit;font:inherit;padding:9px 12px;min-height:40px;box-shadow:none;transition:border-color .15s}
-.dsh-flat.__sm_root input:hover:not(:disabled),.dsh-flat.__sm_root select:hover:not(:disabled),.dsh-flat.__sm_root textarea:hover:not(:disabled){border-color:var(--dsw-alias-label-tertiary)}
-.dsh-flat.__sm_root select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m2 2 4 4 4-4' fill='none' stroke='%23778091' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
-.dsh-flat.__sm_root input[type=checkbox]{appearance:none;flex:none;width:30px;height:18px;margin:0;border:1px solid var(--flat-border);border-radius:12px;background:var(--dsw-alias-bg-layer-2);position:relative;cursor:pointer;transition:background .15s,border-color .15s}
-.dsh-flat.__sm_root input[type=checkbox]::before{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--dsw-alias-label-secondary);transition:transform .15s}
-.dsh-flat.__sm_root input[type=checkbox]:checked{background:var(--flat-accent);border-color:var(--flat-accent)}
-.dsh-flat.__sm_root input[type=checkbox]:checked::before{transform:translateX(12px);background:#fff}
-.dsh-flat.__sm_root :is(input,select,textarea,button,summary,a):focus-visible{outline:2px solid var(--flat-accent);outline-offset:3px}
-.dsh-flat.__sm_root :is(input,select,textarea,button):disabled{opacity:.5;cursor:default}
-.dsh-flat.__sm_root [class$="_actions"]{flex-wrap:wrap;gap:10px;margin-top:4px;padding-top:16px;border-top:1px solid var(--flat-border)}
-.dsh-flat.__sm_root .__sm_group{border:0;border-top:1px solid var(--flat-border);border-radius:0;padding:20px 0 0;gap:14px}
-@media(prefers-reduced-motion:reduce){.dsh-flat.__sm_root *,.dsh-flat.__sm_root input[type=checkbox]::before{transition:none}}
-.dsh-flat.__sm_root button{border-radius:6px;min-height:34px;padding:7px 14px;font:inherit;font-size:12px;box-shadow:none}
-.dsh-flat.__sm_root :is(h2,h3){margin:0;font-size:14px;font-weight:600}
-
-.sm-library{--sm-paper:#f7f4ed;--sm-surface:#fffdf8;--sm-ink:#26322e;--sm-muted:#52625b;--sm-line:#dcded3;--sm-accent:#285c4d;--sm-tint:#e6eee3;--sm-focus:#21776a;--sm-danger:#a93648;
-  display:block;container:sm-library/inline-size;color:var(--sm-ink);background:var(--sm-paper);font-size:13px;line-height:1.5;min-width:0;min-height:0}
-body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--sm-ink:#e9efe5;--sm-muted:#b5c4ba;--sm-line:#3a4a43;--sm-accent:#a3d9be;--sm-tint:#293c34;--sm-focus:#8bddc0;--sm-danger:#ff9ba9}
+.sm-library{
+  --sm-paper:#fcfcfd;--sm-surface:#fff;--sm-ink:#17171b;--sm-muted:#686871;--sm-line:#e5e5e9;
+  --sm-fill:#f0f0f3;--sm-focus:#435ac3;--sm-primary:#17171b;--sm-on-primary:#fcfcfd;--sm-danger:#a92e48;--sm-success:#276544;
+  --sm-hover:color-mix(in srgb,var(--sm-fill) 94%,var(--sm-ink));
+  --sm-main-gutter:clamp(18px,5.5cqi,84px);--sm-rail-gutter:clamp(22px,2.6cqi,38px);
+  display:block;container:sm-library/inline-size;background:var(--sm-paper);color:var(--sm-ink);
+  font:400 15px/1.55 system-ui,sans-serif;min-width:0;min-height:0;color-scheme:light
+}
+body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-theme=dark]{--sm-paper:#18181c;--sm-surface:#202025;--sm-ink:#f1f1f4;--sm-muted:#aaaab4;--sm-line:#343439;--sm-fill:#26262c;--sm-focus:#a6b6ff;--sm-primary:#f1f1f4;--sm-on-primary:#18181c;--sm-danger:#ffa0ac;--sm-success:#8cdbac;color-scheme:dark}
 .sm-library.is-panel{height:100%;overflow:auto;overscroll-behavior:contain;padding-block-start:var(--dsh-frame-top-clearance,0px)}
-.sm-library.is-embedded{border:1px solid var(--sm-line);border-radius:15px}
 .sm-library,.sm-library *{box-sizing:border-box}
+.sm-library [hidden]{display:none!important}
 .sm-library :is(button,input,select,textarea){font:inherit}
 .sm-library :is(button,input,select,textarea):focus-visible,.sm-library [tabindex]:focus-visible{outline:2px solid var(--sm-focus);outline-offset:3px}
 .sm-library button{cursor:pointer}
-.sm-library button:disabled{cursor:default;opacity:.55}
-.sm-library p,.sm-library h1,.sm-library h2,.sm-library h3{margin:0}
-.sm-library-inner{max-width:1340px;margin-inline:auto;padding:clamp(14px,4cqi,48px)}
-.sm-library-head{display:flex;align-items:flex-start;gap:13px;margin-block-end:26px}
-.sm-library-mark{display:grid;place-items:center;color:var(--sm-accent);background:var(--sm-tint);border:1px solid var(--sm-line);border-radius:13px;width:46px;height:46px;flex:none;margin-top:4px}
-.sm-library-head :is(h1,h2){font-family:Georgia,"Noto Serif CJK SC","Songti SC",SimSun,serif;font-size:clamp(29px,4.1cqi,52px);font-weight:600;letter-spacing:-.045em;line-height:1.1;overflow-wrap:anywhere}
-.sm-library-head p,.sm-subtle{color:var(--sm-muted);font-size:13px}
-.sm-library-head p{margin-top:8px}
-.sm-library-nav{display:flex;flex-wrap:wrap;gap:20px;border-bottom:1px solid var(--sm-line);margin-block-end:24px}
-.sm-library-nav button{display:inline-flex;align-items:center;gap:7px;background:none;color:var(--sm-muted);border:0;border-bottom:2px solid transparent;padding:9px 2px 11px;font-weight:650}
-.sm-library-nav button[aria-pressed=true]{color:var(--sm-accent);border-bottom-color:currentColor}
-.sm-library .sm-library-nav{position:relative;display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:3px;border:1px solid var(--sm-line);border-radius:999px;background:var(--sm-surface);isolation:isolate}
-.sm-library .sm-library-nav button{position:relative;z-index:1;justify-content:center;padding:7px 18px;border:0;border-radius:999px;transition:color .18s}
-.sm-library .sm-library-nav button[aria-pressed=true]{color:var(--sm-accent)}
-.sm-library-nav-pill{position:absolute;z-index:0;inset:3px auto 3px 3px;width:calc(50% - 3px);border-radius:999px;background:var(--sm-tint);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sm-accent) 30%,transparent);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.sm-library :is(button,input,select,textarea):disabled{cursor:default;opacity:.55}
+.sm-library :is(p,h1,h2,h3,ul){margin:0}
+.sm-library-inner{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-height:100%;max-width:1530px;margin-inline:auto}
+.sm-library-body,.sm-library-settings{display:contents}
+.sm-main-column{width:100%;max-width:825px;margin-inline:auto;padding-inline:var(--sm-main-gutter);min-width:0}
+.sm-library-head{padding-block:clamp(22px,4.1cqi,54px) 26px}
+.sm-page-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-block-end:24px}
+.sm-page-title{font-size:clamp(33px,5.2cqi,59px);font-weight:800;letter-spacing:-.045em;line-height:1.08;overflow-wrap:anywhere;text-wrap:pretty}
+.sm-page-title:lang(zh){letter-spacing:0}
+.sm-library-head .sm-subtle{margin-top:12px}
+.sm-subtle{color:var(--sm-muted);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.sm-library-nav{position:relative;display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%;padding:3px;border-radius:999px;background:var(--sm-fill);isolation:isolate}
+.sm-library-nav button{position:relative;z-index:1;border:0;background:none;color:var(--sm-muted);padding:6px clamp(10px,2cqi,19px);border-radius:999px;font-size:13px;font-weight:650;min-height:34px;overflow-wrap:anywhere}
+.sm-library-nav button[aria-pressed=true]{color:var(--sm-ink)}
+.sm-library-nav-pill{position:absolute;z-index:0;inset:3px auto 3px 3px;width:calc(50% - 3px);border-radius:999px;background:var(--sm-surface);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
 .sm-library-nav[data-view=settings] .sm-library-nav-pill{transform:translateX(100%)}
-.sm-library-body{display:grid;gap:24px;align-items:start}
-.sm-library-body[hidden]{display:none}
-.sm-library-shelf,.sm-library-editor{min-width:0}
-.sm-library-tools{display:flex;flex-wrap:wrap;align-items:center;gap:9px 12px;min-width:0;margin-bottom:15px}
-.sm-library-tools .sm-subtle{font-variant-numeric:tabular-nums;flex:1 1 60px}
-.sm-library-search{display:flex;align-items:center;gap:7px;color:var(--sm-muted);background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:8px;padding-inline:9px;min-width:0;flex:1 1 134px}
-.sm-library-search input{border:0;background:none;color:var(--sm-ink);outline:none!important;min-width:0;width:100%;padding-block:8px}
+.sm-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:7px 16px;border:0;border-radius:999px;background:var(--sm-fill);color:var(--sm-ink);font-size:13px!important;font-weight:650!important;text-align:center}
+.sm-button svg,.sm-library-search svg{flex:none}
+.sm-button:hover:not(:disabled){background:var(--sm-hover)}
+.sm-button.is-primary{background:var(--sm-primary);color:var(--sm-on-primary)}
+.sm-button.is-primary:hover:not(:disabled){background:color-mix(in srgb,var(--sm-primary) 92%,var(--sm-paper))}
+.sm-button.is-danger{color:var(--sm-danger)}
+.sm-button.is-text{background:transparent}
+.sm-library-shelf{padding-block-end:42px;animation:sm-enter .18s ease-out}
+.sm-library-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-block-end:24px}
+.sm-library-tools .sm-subtle{font-variant-numeric:tabular-nums}
+.sm-library-search{display:flex;align-items:center;gap:8px;color:var(--sm-muted);background:var(--sm-fill);border-radius:999px;padding-inline:13px;min-width:0;flex:1 1 170px;max-width:320px}
+.sm-library-search input{border:0;background:none;color:var(--sm-ink);outline:none!important;min-width:0;width:100%;min-height:40px;font-size:14px}
 .sm-library-search:focus-within{outline:2px solid var(--sm-focus);outline-offset:2px}
 .sm-library-search input::placeholder{color:var(--sm-muted)}
-.sm-library-search svg,.sm-button svg{flex:none}
-.sm-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 12px;border:1px solid var(--sm-line);border-radius:8px;background:var(--sm-surface);color:var(--sm-ink);font-weight:650!important}
-.sm-button:hover:not(:disabled){border-color:var(--sm-accent);color:var(--sm-accent)}
-.sm-button.is-primary{background:var(--sm-accent);border-color:var(--sm-accent);color:var(--sm-paper)}
-.sm-button.is-primary:hover:not(:disabled){color:var(--sm-paper);filter:brightness(.92)}
-.sm-button.is-danger{color:var(--sm-danger);margin-inline-start:auto}
-.sm-gallery{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:13px}
+.sm-gallery{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:21px clamp(13px,2.4cqi,27px)}
 .sm-gallery li{min-width:0}
-.sm-card{display:flex;text-align:start;flex-direction:column;width:100%;height:100%;padding:0;border:1px solid var(--sm-line);border-radius:11px;background:var(--sm-surface);color:var(--sm-ink);overflow:hidden;transition:border-color .16s,box-shadow .16s,transform .16s}
-.sm-card[aria-pressed=true]{border-color:var(--sm-accent);box-shadow:0 0 0 1px var(--sm-accent)}
-.sm-card-copy{padding:10px 11px 12px;min-width:0;width:100%;display:grid;gap:4px}
-.sm-card-name{font-size:15px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
-.sm-card-preview{color:var(--sm-muted);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
-.sm-card-default{display:inline-flex;align-items:center;gap:4px;width:fit-content;padding:2px 6px;border-radius:8px;background:var(--sm-tint);color:var(--sm-accent);font-size:11px;font-weight:700}
-.sm-library-empty{min-height:160px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;border:1px dashed var(--sm-line);border-radius:12px;color:var(--sm-muted);background:var(--sm-surface);padding:14px}
+.sm-card{display:flex;flex-direction:column;align-items:stretch;text-align:start;width:100%;height:100%;padding:0 0 15px;border:0;border-bottom:1px solid var(--sm-line);background:none;color:var(--sm-ink)}
+.sm-library .sm-card:focus-visible{outline:3px solid var(--sm-focus);outline-offset:4px;border-radius:8px}
+.sm-card-plate{display:block;overflow:hidden;border-radius:9px}
+.sm-card .sm-cover{aspect-ratio:1.36;transition:transform .18s ease-out}
+@media (hover:hover){
+  .sm-card:hover:not(:disabled){border-bottom-color:var(--sm-muted)}
+  .sm-card:hover:not(:disabled) .sm-cover{transform:scale(1.025)}
+}
+.sm-card-copy{display:grid;gap:4px;padding-block-start:10px;min-width:0}
+.sm-card-name{font-size:16px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+.sm-card-name,.sm-card-preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.sm-card-preview{color:var(--sm-muted);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.sm-card-default{display:flex;align-items:center;gap:5px;color:var(--sm-muted);font-size:12px;font-weight:650}
+.sm-card-default svg{flex:none}
+.sm-library-empty{display:grid;justify-items:start;gap:12px;min-height:170px;align-content:center;border-block:1px solid var(--sm-line);color:var(--sm-muted);padding-block:20px}
+.sm-library-empty p{color:var(--sm-ink);font-weight:600;overflow-wrap:anywhere}
+.sm-library-rail{display:none}
+.sm-library-rail h2,.sm-settings-rail h2,.sm-editor-rail h2{font-size:21px;line-height:1.25;font-weight:750;overflow-wrap:anywhere}
+.sm-rail-role{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--sm-line);background:none;color:var(--sm-ink);text-align:start;margin-block:5px 12px;padding:14px 0;font-weight:700!important;overflow-wrap:anywhere}
+.sm-rail-role:hover{border-bottom-color:var(--sm-muted)}
+.sm-rail-role .sm-cover{border-radius:7px;aspect-ratio:1}
+.sm-rail-role > span:nth-child(2){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.sm-rail-none{margin-block:12px!important}
+
 .sm-cover{--sky:#965075;--base:#3d2345;--sun:#ffd1a0;--hill:#502752;--ridge:#7d3f5c;--peak:56%;--sun-x:65%;--sun-y:29%;position:relative;display:block;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:1.13;
   background:radial-gradient(ellipse at var(--sun-x) var(--sun-y),var(--sky),transparent 66%),linear-gradient(157deg,var(--base),var(--sky) 65%,var(--base));color:#fff4eb}
 .sm-cover[data-cover=tide]{--sky:#328fa2;--base:#123048;--sun:#ddf5e5;--hill:#173a4f;--ridge:#26778a;--peak:30%;--sun-x:62%;--sun-y:43%}
@@ -131,93 +118,118 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
 .sm-cover[data-cover=bloom] .sm-cover-land{clip-path:ellipse(70% 77% at 32% 100%)}
 .sm-cover-spark{position:absolute;left:15%;top:22%;width:10%;aspect-ratio:1;background:currentColor;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:.88}
 .sm-cover[data-cover=orbit] .sm-cover-spark,.sm-cover[data-cover=dune] .sm-cover-spark{left:74%;top:18%}
-.sm-library-editor{background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:13px;padding:16px;display:grid;gap:14px}
-.sm-editor-head{display:flex;align-items:flex-start;gap:10px;min-width:0}
-.sm-editor-head .sm-cover{width:55px;aspect-ratio:1;border-radius:7px;flex:none}
-.sm-editor-head h2{font-family:Georgia,"Noto Serif CJK SC","Songti SC",SimSun,serif;font-size:24px;line-height:1.2;overflow-wrap:anywhere}
-.sm-editor-head .sm-subtle{font-weight:650;margin-bottom:4px}
-.sm-editor-close{display:none}
-.sm-editor-field{display:grid;gap:5px;min-width:0;font-weight:650}
-.sm-editor-field .sm-subtle,.sm-editor-field :is(input,textarea){font-weight:400}
-.sm-editor-field input,.sm-editor-field textarea{width:100%;padding:8px 10px;background:var(--sm-paper);color:var(--sm-ink);border:1px solid var(--sm-line);border-radius:7px}
-.sm-editor-field textarea{min-height:158px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.65}
-.sm-editor-covers{margin:0;padding:0;border:0;min-width:0}
-.sm-editor-covers legend{font-weight:650;margin-bottom:5px}
-.sm-editor-swatches{display:flex;flex-wrap:wrap;gap:5px;margin-block-end:4px}
-.sm-editor-swatch{width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid var(--sm-line);border-radius:6px;overflow:hidden;background:var(--sm-paper);color:var(--sm-ink)}
+
+.sm-library-editor{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;animation:sm-enter .2s ease-out}
+.sm-library-head:has(+ .sm-library-body .sm-library-editor) .sm-page-tools{margin-block-end:0}
+.sm-editor-main,.sm-editor-rail{display:grid;align-content:start;gap:23px;padding-block-end:26px}
+.sm-editor-identity{display:grid;gap:10px}
+.sm-editor-close{justify-self:start;margin-bottom:4px}
+.sm-editor-section{display:grid;gap:9px;min-width:0;border-top:1px solid var(--sm-line);padding-top:18px}
+.sm-editor-field{display:grid;gap:8px;min-width:0;font-weight:700}
+.sm-editor-field .sm-subtle{font-weight:400}
+.sm-editor-field :is(input,textarea),.sm-theme-json,.sm-setting-control,.sm-settings-picker select{width:100%;min-width:0;min-height:41px;padding:9px 12px;background:var(--sm-surface);color:var(--sm-ink);border:1px solid var(--sm-line);border-radius:8px;font-size:14px;font-weight:400}
+.sm-editor-field textarea{min-height:clamp(168px,24cqi,290px);resize:vertical;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:13px;line-height:1.65}
+.sm-editor-rail{width:100%;min-width:0;max-width:825px;margin-inline:auto;padding-inline:var(--sm-main-gutter);gap:13px}
+.sm-editor-rail > .sm-cover{max-width:260px;border-radius:9px;aspect-ratio:1.55}
+.sm-editor-covers{margin:0;padding:0;border:0;min-inline-size:0}
+.sm-editor-swatches{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));max-width:260px;gap:6px;margin-block-end:8px}
+.sm-editor-swatch{width:100%;aspect-ratio:1;display:grid;place-items:center;padding:0;border:0;border-radius:5px;overflow:hidden;background:var(--sm-fill);color:var(--sm-ink)}
 .sm-editor-swatch .sm-cover{aspect-ratio:1}
-.sm-editor-swatch[aria-pressed=true]{outline:2px solid var(--sm-accent);outline-offset:1px}
-.sm-editor-swatch[aria-pressed=true]:focus-visible{outline-offset:4px}
-.sm-editor-upload{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin-block-start:8px}
-.sm-editor-upload button{min-height:30px;padding:4px 8px;font-size:12px}
-.sm-editor-memory{display:flex;gap:8px;align-items:center;font-weight:650}
-.sm-editor-memory input{accent-color:var(--sm-accent);width:16px;height:16px;margin:0}
-.sm-editor-actions{display:flex;flex-wrap:wrap;gap:8px}
-.sm-feedback{color:var(--sm-accent);font-weight:650;position:sticky;bottom:10px;z-index:3;pointer-events:none;display:flex;justify-content:flex-end}
-.sm-feedback span:not(:empty){background:var(--sm-surface);border:1px solid var(--sm-line);border-radius:8px;padding:7px 11px;margin-top:8px}
-.sm-feedback [role=alert]{color:var(--sm-danger)}
-.sm-library-settings{--dsw-alias-bg-layer-3:var(--sm-surface);--dsw-alias-label-primary:var(--sm-ink);--dsw-alias-label-tertiary:var(--sm-muted);--dsw-alias-border-l2:var(--sm-line)}
-.sm-library fieldset.sm-library-settings{padding:0;margin:0;border:0;min-inline-size:0}
-.sm-library-settings[hidden]{display:none}
-@container sm-library (min-width: 692px){
-  .sm-library-body{grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr)}
-  .sm-library-editor{padding:18px}
-}
-@container sm-library (width < 692px){
-  .sm-library-body:not(.is-editing) .sm-library-editor,.sm-library-body.is-editing .sm-library-shelf{display:none}
-  .sm-editor-close{display:inline-flex;justify-self:start}
-}
-@container sm-library (max-width: 360px){.sm-gallery{grid-template-columns:repeat(auto-fill,minmax(min(100%,116px),1fr));gap:9px}.sm-library-head{gap:9px}.sm-library-mark{width:38px;height:38px}}
-.sm-card{box-shadow:0 1px 0 color-mix(in srgb,var(--sm-ink) 6%,transparent);transition:border-color .16s,box-shadow .24s,transform .24s cubic-bezier(.2,.8,.2,1)}
-.sm-card .sm-cover{transform-origin:50% 100%;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
-@media (hover:hover){
-  .sm-card:hover:not(:disabled){border-color:var(--sm-accent);transform:translateY(-3px);box-shadow:0 10px 22px -12px color-mix(in srgb,var(--sm-ink) 50%,transparent)}
-  .sm-card:hover:not(:disabled) .sm-cover{transform:scale(1.04)}
-}
-.sm-card:active:not(:disabled){transform:translateY(0) scale(.985);transition-duration:.09s}
-.sm-card .sm-cover{aspect-ratio:1.35;border-bottom:1px solid var(--sm-line)}
-.sm-card[aria-pressed=true]{background:color-mix(in srgb,var(--sm-tint) 55%,var(--sm-surface))}
-.sm-card[aria-pressed=true] .sm-card-name{color:var(--sm-accent)}
-.sm-card:focus-visible{outline:3px solid var(--sm-focus);outline-offset:2px}
-.sm-card-copy{gap:5px;align-content:start}
-.sm-card-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;letter-spacing:.01em}
-.sm-card-default{order:3;border:1px solid color-mix(in srgb,var(--sm-accent) 35%,transparent)}
-.sm-card-preview{order:2}
-.sm-card:disabled{cursor:default;opacity:.7}
-.sm-library-editor{box-shadow:0 1px 0 color-mix(in srgb,var(--sm-ink) 6%,transparent);gap:18px}
-.sm-editor-head{padding-bottom:14px;border-bottom:1px solid var(--sm-line);align-items:center}
-.sm-editor-head .sm-cover{width:64px;border-radius:10px}
-.sm-editor-section{display:grid;gap:10px;min-width:0}
-.sm-editor-covers{padding:12px;border:1px solid var(--sm-line);border-radius:10px;background:color-mix(in srgb,var(--sm-tint) 35%,transparent)}
-.sm-editor-swatch{width:34px;height:34px;border-radius:8px}
-.sm-editor-swatch:hover{border-color:var(--sm-accent)}
-.sm-editor-actions{position:sticky;bottom:0;z-index:4;align-items:center;margin:0 -16px -16px;padding:12px 16px;background:var(--sm-surface);border-top:1px solid var(--sm-line);border-radius:0 0 13px 13px;box-shadow:0 -8px 14px -12px color-mix(in srgb,var(--sm-ink) 40%,transparent)}
-.sm-editor-actions .sm-button.is-primary{min-width:96px;font-weight:700}
-.sm-editor-actions .sm-button:not(.is-primary):not(.is-danger){background:transparent}
-.sm-editor-actions .sm-button.is-danger{background:transparent;border-color:transparent}
-.sm-editor-actions .sm-button.is-danger:hover:not(:disabled){border-color:var(--sm-danger)}
-.sm-editor-dirty{margin-top:-6px}
-.sm-feedback{bottom:76px}
-@container sm-library (width < 692px){.sm-editor-actions{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}.sm-editor-actions .sm-button{flex:1 1 auto}.sm-editor-actions .sm-button.is-danger{margin-inline-start:0}.sm-editor-field textarea{min-height:130px}}
-@container sm-library (min-width: 692px){.sm-editor-actions{margin:0 -18px -18px;padding-inline:18px}}
-.sm-library-editor{animation:sm-enter .24s cubic-bezier(.2,.8,.2,1)}
-@keyframes sm-enter{from{opacity:0;transform:translateY(8px)}}
-@keyframes sm-push{from{opacity:0;transform:translateX(18px)}}
-@keyframes sm-pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.18);opacity:1}100%{transform:scale(1)}}
+.sm-editor-swatch[aria-pressed=true]{outline:2px solid var(--sm-ink);outline-offset:1px}
+.sm-editor-swatch[aria-pressed=true]:focus-visible{outline-color:var(--sm-focus);outline-offset:4px}
+.sm-editor-upload{display:grid;justify-items:start;gap:7px;margin-block-start:12px}
+.sm-editor-memory{display:flex;justify-content:space-between;align-items:center;gap:14px;font-weight:700}
+.sm-check{appearance:none;flex:none;width:37px;height:22px;margin:0;border:1px solid var(--sm-line);border-radius:999px;background:var(--sm-fill);position:relative;cursor:pointer;transition:background-color .15s}
+.sm-check::before{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--sm-muted);transition:transform .15s}
+.sm-check:checked{background:var(--sm-ink);border-color:var(--sm-ink)}
+.sm-check:checked::before{transform:translateX(15px);background:var(--sm-paper)}
+.sm-editor-secondary{display:flex;flex-wrap:wrap;gap:7px;padding-block-start:13px;border-top:1px solid var(--sm-line)}
+.sm-editor-actions{position:sticky;bottom:0;z-index:2;align-self:end;min-width:0;background:var(--sm-paper);padding-block:12px;display:grid;gap:5px}
+.sm-actions-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sm-actions-row .is-primary{min-width:132px}
+.sm-save-state{min-height:20px;display:flex;align-items:center;gap:6px;color:var(--sm-muted);font-size:12px;overflow-wrap:anywhere}
+.sm-save-state[data-state=saved]{color:var(--sm-success)}
+.sm-save-state:is([data-state=failed],[data-state=conflict]),.sm-feedback [role=alert]{color:var(--sm-danger)}
+.sm-save-state svg{flex:none}
+.sm-save-spin{width:12px;height:12px;border:2px solid var(--sm-line);border-top-color:currentColor;border-radius:50%;animation:sm-spin .65s linear infinite}
+.sm-feedback{font-size:13px;display:grid;gap:4px;color:var(--sm-muted);overflow-wrap:anywhere}
+.sm-feedback span:empty{display:none}
+.sm-editor-actions .sm-feedback [role=status]{display:none}
+.sm-editor-actions{border-top:1px solid var(--sm-line)}
+
+.sm-settings-fields{border:0;margin-block:0;min-inline-size:0;padding-block:3px 36px}
+.sm-settings-content{margin-block-end:20px}
+.sm-setting-group + .sm-setting-group{margin-top:34px}
+.sm-setting-group h2{font-size:22px;font-weight:750;line-height:1.25;margin-block-end:12px;overflow-wrap:anywhere}
+.sm-setting-group > .sm-subtle{margin-block-end:13px}
+.sm-setting-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:9px 22px;min-width:0;padding:16px 0;border-bottom:1px solid var(--sm-line)}
+.sm-setting-row.sm-setting-switch{flex-wrap:nowrap}
+.sm-setting-row:first-of-type{border-top:1px solid var(--sm-line)}
+.sm-setting-copy{display:grid;gap:4px;flex:1 1 185px;min-width:0;overflow-wrap:anywhere}
+.sm-setting-label{font-size:14px;font-weight:700}
+.sm-setting-control{width:min(100%,205px);flex:none}
+.sm-setting-control[type=number]{width:104px;text-align:start}
+.sm-settings-footer{position:sticky;z-index:2;bottom:0;background:var(--sm-paper);padding-block:12px;margin-block-start:17px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.sm-settings-footer:has(button){border-top:1px solid var(--sm-line)}
+.sm-settings-nav{display:none;position:sticky;top:24px}
+.sm-settings-picker{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;color:var(--sm-muted);font-size:13px;margin-block-end:25px}
+.sm-settings-picker select{width:auto;max-width:100%;min-width:min(100%,160px);font-weight:650}
+.sm-settings-nav ul{list-style:none;padding:0;display:grid;gap:4px;margin-top:16px}
+.sm-category{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:12px;width:100%;padding:10px 12px;min-height:61px;text-align:start;border:0;border-radius:14px;background:none;color:var(--sm-ink)}
+.sm-category:hover,.sm-category[aria-current=true]{background:var(--sm-fill)}
+.sm-category[data-category=personas]{--sm-icon-ink:light-dark(#704b93,#dab3f4);--sm-icon-layer:light-dark(#b89bd4,#8f6bab)}
+.sm-category[data-category=workspaces]{--sm-icon-ink:light-dark(#8f5b2b,#f5ce8e);--sm-icon-layer:light-dark(#d4a45f,#ae7d43)}
+.sm-category[data-category=memory]{--sm-icon-ink:light-dark(#387252,#b4e0bc);--sm-icon-layer:light-dark(#79b391,#5b906e)}
+.sm-category[data-category=recall]{--sm-icon-ink:light-dark(#315e99,#adcbf7);--sm-icon-layer:light-dark(#81add9,#587fab)}
+.sm-category[data-category=limits]{--sm-icon-ink:light-dark(#306d6a,#99e0d6);--sm-icon-layer:light-dark(#78b5ac,#4f8a83)}
+.sm-category[data-category=appearance]{--sm-icon-ink:light-dark(#9d4765,#f8b3c3);--sm-icon-layer:light-dark(#d990a0,#ae687f)}
+.sm-category > svg{color:var(--sm-icon-ink,var(--sm-ink))}
+.sm-category > svg [fill=currentColor][opacity]{fill:var(--sm-icon-layer,currentColor);opacity:1}
+.sm-category > span{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.sm-category-name{font-size:15px;font-weight:750;line-height:1.25}
+.sm-category .sm-subtle{font-size:12px}
+.sm-theme-swatch-list{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin-top:12px!important}
+.sm-theme-swatch-list li{margin:0}
+.sm-theme-swatch{display:block;width:30px;height:26px;border:1px solid var(--sm-line);border-radius:5px}
+.sm-theme-form{display:grid;gap:10px}
+.sm-theme-form > [role=alert]{color:var(--sm-danger)}
+.sm-theme-json{resize:vertical;min-height:116px;font:13px/1.55 ui-monospace,"Cascadia Mono",Consolas,monospace!important}
+.sm-theme-form .sm-theme-json{min-height:122px}
+.sm-theme-prompt{display:grid;gap:8px;margin-top:18px;justify-items:start}
+.sm-theme-prompt textarea{min-height:160px}
+@keyframes sm-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @keyframes sm-spin{to{transform:rotate(1turn)}}
-@container sm-library (width < 692px){.sm-library-body.is-editing .sm-library-editor{animation-name:sm-push}.sm-library-body:not(.is-editing) .sm-library-shelf{animation:sm-enter .22s cubic-bezier(.2,.8,.2,1)}}
-.sm-save-state{order:9;flex:1 0 100%;display:flex;align-items:center;gap:6px;min-height:18px;font-size:12px;font-weight:650;color:var(--sm-muted);font-variant-numeric:tabular-nums}
-.sm-save-state svg,.sm-save-spin{flex:none;width:14px;height:14px}
-.sm-save-state[data-state=saved]{color:var(--sm-accent)}
-.sm-save-state[data-state=saved] svg{animation:sm-pop .32s cubic-bezier(.2,.8,.2,1)}
-.sm-save-state:is([data-state=failed],[data-state=conflict]){color:var(--sm-danger)}
-.sm-save-spin{border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sm-spin .8s linear infinite}
-.sm-library:has(.sm-library-body:not([hidden]) .sm-editor-actions) .sm-feedback{bottom:150px}
-.sm-library:has(.sm-library-body:not([hidden]) .sm-save-state:is([data-state=saving],[data-state=saved])) .sm-feedback [role=status]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0}
-.sm-library .sm-editor-head h2:focus-visible{outline:none}
-@media(prefers-contrast:more){.sm-library{--sm-line:color-mix(in srgb,var(--sm-ink) 45%,transparent)}}
-@media(prefers-reduced-motion:reduce){.sm-library *{transition:none!important;animation:none!important}.sm-library .sm-card,.sm-library .sm-card .sm-cover{transform:none!important}}
+@container sm-library (width >= 560px){.sm-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container sm-library (width < 295px){.sm-gallery{grid-template-columns:minmax(0,1fr)}}
+@container sm-library (width >= 820px){
+  .sm-library-inner{--sm-rail-width:clamp(240px,27cqi,340px);grid-template-columns:minmax(0,1fr) var(--sm-rail-width)}
+  .sm-library-inner::before{content:"";position:absolute;inset-block:0;inset-inline-end:var(--sm-rail-width);border-inline-start:1px solid var(--sm-line);pointer-events:none}
+  .sm-library-head,.sm-library-shelf,.sm-settings-fields{grid-column:1}
+  .sm-library-rail,.sm-settings-rail{grid-column:2;grid-row:1/span 2;min-width:0;padding:clamp(27px,4.5cqi,60px) var(--sm-rail-gutter) 32px}
+  .sm-library-rail,.sm-settings-nav{display:block}
+  .sm-settings-picker{display:none}
+  .sm-library-editor{grid-template-columns:subgrid}
+  .sm-editor-main{grid-column:1;grid-row:1}
+  .sm-editor-rail{grid-column:2;grid-row:1/span 2;padding-inline:var(--sm-rail-gutter)}
+  .sm-editor-actions{grid-column:1;grid-row:2}
+}
+@container sm-library (width < 820px){
+  .sm-library-head .sm-subtle{max-width:55ch}
+  .sm-settings-rail{display:none}
+  .sm-library-editor{animation-name:sm-enter-narrow}
+  @keyframes sm-enter-narrow{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:translateY(0)}}
+}
+@container sm-library (width < 430px){
+  .sm-page-tools{gap:9px;margin-block-end:21px}
+  .sm-library-head{padding-block-end:22px}
+  .sm-library-head .is-primary{padding-inline:11px}
+  .sm-setting-control:not([type=number]){width:100%}
+  .sm-actions-row .is-primary{flex:1}
+}
+@media(prefers-contrast:more){.sm-library{--sm-line:color-mix(in srgb,var(--sm-ink) 48%,transparent)}}
+@media(prefers-reduced-motion:reduce){.sm-library *{transition:none!important;animation:none!important}.sm-library .sm-check::before{transition:none}.sm-library .sm-card .sm-cover{transform:none!important}}
 `;
+
     var tagId = "dsh-soul-md/main.css";
     if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId) + "]") === null) {
       var tag = document.createElement("style");
@@ -325,6 +337,51 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
       };
     }
     var zh = {
+      librarySettingsAppearance: "外观",
+      librarySettingsAppearanceHint: "主题和自定义配色",
+      themeTitle: "主题",
+      themeChoice: "配色方案",
+      themeScope: "应用于角色卡库及 Soul MD 设置。",
+      themeHost: "跟随 DSH",
+      themeLight: "浅色",
+      themeDark: "深色",
+      themePalette: "当前配色",
+      themeColorBackground: "底色",
+      themeColorSurface: "表面",
+      themeColorText: "正文",
+      themeColorMuted: "次要文字",
+      themeColorBorder: "分隔线",
+      themeColorSelection: "选中与次要控件",
+      themeColorPrimary: "主要操作",
+      themeColorFocus: "键盘焦点",
+      themeImportTitle: "自定义主题",
+      themeJson: "粘贴主题 JSON",
+      themeImport: "导入并启用",
+      themeInvalid: "请输入第 1 版主题 JSON。名称须为 1–48 字，颜色值须为 #RRGGBB。",
+      themeDuplicate: "已有同名主题。换一个名称后重新导入。",
+      themeLimit: "最多可保存 12 套自定义主题。",
+      themeMissing: "找不到这套主题。已跟随 DSH 外观。",
+      themeCopy: "复制给 DSH Agent 的提示词",
+      themeCopied: "提示词已复制",
+      themeCopyFailed: "无法写入剪贴板。可手动复制下方提示词。",
+      themePromptLabel: "DSH Agent 提示词",
+      themeExampleName: "苔原",
+      themeAgentPrompt: "请为 DSH 的 Soul MD 角色卡库及插件设置设计一套自定义主题，只输出一个可直接粘贴的 JSON 对象。格式为 version: 1，name: 1–48 字的唯一名称，base: light 或 dark，colors: 至少一个颜色。colors 允许 background（底色）、surface（表面）、text（正文）、muted（次要文字）、border（分隔线）、selection（选中和次要控件）、primary（主要操作）、focus（键盘焦点）。每个值必须是 #RRGGBB。省略的颜色沿用 base。确保文字、按钮及焦点与背景有清晰对比。\n\n最小有效示例\n{example}\n\n生成后，请让我在 DSH 左栏打开「角色卡库」→「设置」→「外观」，将 JSON 粘贴到「粘贴主题 JSON」，再按「导入并启用」。之后可通过「配色方案」切换已保存的主题，或选「跟随 DSH」恢复默认。",
+      librarySettingsCategories: "设置分类",
+      librarySettingsPersonas: "角色",
+      librarySettingsPersonasHint: "默认角色与会话选择器",
+      librarySettingsNewSessions: "新会话使用",
+      libraryDefaultContext: "会话和工作区都未指定角色时使用。",
+      librarySettingsSessions: "会话",
+      librarySettingsWorkspaces: "工作区",
+      librarySettingsWorkspacesHint: "每个工作区的默认人设",
+      librarySettingsMemory: "记忆",
+      librarySettingsMemoryHint: "记忆范围、结构与提示词",
+      librarySettingsPrompts: "提示词",
+      librarySettingsRecall: "召回",
+      librarySettingsRecallHint: "相关主题的检索与注入",
+      librarySettingsLimits: "容量",
+      librarySettingsLimitsHint: "注入长度、主题数和文件大小",
       nav: "人设卡",
       libraryTitle: "角色卡库",
       libraryDescription: "浏览角色、编辑人设，或为新会话指定默认角色。",
@@ -431,6 +488,51 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
       cardNamePlaceholder: "希希芙"
     };
     var en = {
+      librarySettingsAppearance: "Appearance",
+      librarySettingsAppearanceHint: "Theme and custom palettes",
+      themeTitle: "Theme",
+      themeChoice: "Color scheme",
+      themeScope: "Applies to the Character Library and Soul MD settings.",
+      themeHost: "Follow DSH",
+      themeLight: "Light",
+      themeDark: "Dark",
+      themePalette: "Current palette",
+      themeColorBackground: "Background",
+      themeColorSurface: "Surface",
+      themeColorText: "Text",
+      themeColorMuted: "Secondary text",
+      themeColorBorder: "Dividers",
+      themeColorSelection: "Selection and secondary controls",
+      themeColorPrimary: "Primary action",
+      themeColorFocus: "Keyboard focus",
+      themeImportTitle: "Custom themes",
+      themeJson: "Paste theme JSON",
+      themeImport: "Import and activate",
+      themeInvalid: "Enter version 1 theme JSON with a 1–48 character name and #RRGGBB colors.",
+      themeDuplicate: "A theme with that name already exists. Rename it and import again.",
+      themeLimit: "You can save up to 12 custom themes.",
+      themeMissing: "This theme could not be found. The library is following DSH.",
+      themeCopy: "Copy prompt for DSH Agent",
+      themeCopied: "Prompt copied",
+      themeCopyFailed: "Clipboard access failed. Copy the prompt below manually.",
+      themePromptLabel: "DSH Agent prompt",
+      themeExampleName: "Tundra",
+      themeAgentPrompt: "Design a custom theme for the Soul MD Character Library and plugin settings in DSH. Return only one JSON object ready to paste. Use version: 1, name: a unique 1–48 character name, base: light or dark, and colors: at least one color. The allowed color keys are background, surface, text, muted (secondary text), border, selection (selected and secondary controls), primary (primary action), and focus (keyboard focus). Each value must be #RRGGBB. Omitted colors inherit from base. Give text, actions, and focus clear contrast against their backgrounds.\n\nMinimal valid example\n{example}\n\nWhen the JSON is ready, ask me to open Character Library in the DSH sidebar, then Settings → Appearance. I should paste the JSON into Paste theme JSON and press Import and activate. I can use Color scheme to select a saved theme or Follow DSH to restore the default.",
+      librarySettingsCategories: "Categories",
+      librarySettingsPersonas: "Personas",
+      librarySettingsPersonasHint: "Default persona and session selector",
+      librarySettingsNewSessions: "Use in new sessions",
+      libraryDefaultContext: "Used when neither the session nor workspace has a persona selected.",
+      librarySettingsSessions: "Conversations",
+      librarySettingsWorkspaces: "Workspaces",
+      librarySettingsWorkspacesHint: "Persona defaults by workspace",
+      librarySettingsMemory: "Memory",
+      librarySettingsMemoryHint: "Memory scope, structure and prompts",
+      librarySettingsPrompts: "Prompts",
+      librarySettingsRecall: "Recall",
+      librarySettingsRecallHint: "Find and inject relevant topics",
+      librarySettingsLimits: "Limits",
+      librarySettingsLimitsHint: "Injection length, topic count and file size",
       nav: "Persona Card",
       libraryTitle: "Character Library",
       libraryDescription: "Browse your personas, edit their cards, and pick the default for new sessions.",
@@ -537,20 +639,75 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
       cardNamePlaceholder: "Xixifu"
     };
 
+    var libraryInstanceCount = 0;
+    var SETTINGS_SECTIONS = [
+      ["personas", "librarySettingsPersonas", "librarySettingsPersonasHint", "personas"],
+      ["workspaces", "librarySettingsWorkspaces", "librarySettingsWorkspacesHint", "workspaces"],
+      ["memory", "librarySettingsMemory", "librarySettingsMemoryHint", "memory"],
+      ["recall", "librarySettingsRecall", "librarySettingsRecallHint", "recall"],
+      ["limits", "librarySettingsLimits", "librarySettingsLimitsHint", "settings"],
+      ["appearance", "librarySettingsAppearance", "librarySettingsAppearanceHint", "appearance"],
+    ];
+
+    var THEME_TOKENS = {
+      background: ["--sm-paper", "themeColorBackground"], surface: ["--sm-surface", "themeColorSurface"],
+      text: ["--sm-ink", "themeColorText"], muted: ["--sm-muted", "themeColorMuted"],
+      border: ["--sm-line", "themeColorBorder"], selection: ["--sm-fill", "themeColorSelection"],
+      primary: ["--sm-primary", "themeColorPrimary"], focus: ["--sm-focus", "themeColorFocus"]
+    };
+    var THEME_LIMIT = 12;
+
+    function isRecord(value) {
+      return value !== null && typeof value === "object" && !Array.isArray(value);
+    }
+
+    function validTheme(theme) {
+      return isRecord(theme) && theme.version === 1
+        && Object.keys(theme).length === 4 && typeof theme.name === "string"
+        && theme.name === theme.name.trim() && /^[^\u0000-\u001f\u007f]{1,48}$/.test(theme.name)
+        && (theme.base === "light" || theme.base === "dark") && isRecord(theme.colors)
+        && Object.keys(theme.colors).length > 0
+        && Object.entries(theme.colors).every(function ([token, color]) {
+          return Object.hasOwn(THEME_TOKENS, token) && typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color);
+        });
+    }
+
+    function readAppearance(value) {
+      var themes = Array.isArray(value?.themes) ? value.themes.filter(validTheme).slice(0, THEME_LIMIT) : [];
+      var selected = themes.find(function (theme) { return "custom:" + theme.name === value?.selection; });
+      var selection = selected || value?.selection === "dark" || value?.selection === "light" ? value.selection : "host";
+      return { themes: themes, selection: selection, selected: selected };
+    }
+
+    function themeProperties(theme) {
+      if (!theme) return undefined;
+      var style = {};
+      for (var [token, color] of Object.entries(theme.colors)) style[THEME_TOKENS[token][0]] = color;
+      if (theme.colors.primary) {
+        // At this luminance, black and white offer the same contrast.
+        var [red, green, blue] = theme.colors.primary.slice(1).match(/../g).map(function (component) {
+          var srgb = parseInt(component, 16) / 255;
+          return srgb <= .04045 ? srgb / 12.92 : ((srgb + .055) / 1.055) ** 2.4;
+        });
+        style["--sm-on-primary"] = .2126 * red + .7152 * green + .0722 * blue > .179 ? "#000" : "#fff";
+      }
+      return style;
+    }
+
     var MEMORY_FIELDS = [
-      { key: "inject", label: "fieldMemoryInject", type: "checkbox", hint: "memoryInjectHint" },
-      { key: "scope", label: "fieldMemoryScope", type: "select", options: [["persona", "memoryScopePersona"], ["global", "memoryScopeGlobal"]], hint: "memoryScopeHint" },
-      { key: "layered", label: "fieldMemoryLayered", type: "checkbox", hint: "memoryLayeredHint" },
-      { key: "coreSeparate", label: "fieldMemoryCoreSeparate", type: "checkbox", hint: "memoryCoreSeparateHint" },
-      { key: "coreInjectMaxChars", label: "fieldMemoryCoreInjectMaxChars", type: "number", hint: "memoryCoreInjectMaxCharsHint" },
-      { key: "recall", label: "fieldMemoryRecall", type: "select", options: [["off", "recallOff"], ["keyword", "recallKeyword"]], hint: "memoryRecallHint" },
-      { key: "recallPlacement", label: "fieldMemoryRecallPlacement", type: "select", options: [["context", "recallPlacementContext"], ["system", "recallPlacementSystem"]], hint: "memoryRecallPlacementHint" },
-      { key: "indexMode", label: "fieldMemoryIndexMode", type: "select", options: [["all", "indexAll"], ["recall", "indexRecall"]], hint: "memoryIndexModeHint" },
-      { key: "compactionRecall", label: "fieldMemoryCompactionRecall", type: "checkbox", hint: "memoryCompactionRecallHint" },
-      { key: "recallMaxTopics", label: "fieldMemoryRecallMaxTopics", type: "number", max: 20 },
-      { key: "recallMaxChars", label: "fieldMemoryRecallMaxChars", type: "number", max: 8000 },
-      { key: "injectMaxChars", label: "fieldMemoryInjectMaxChars", type: "number", hint: "memoryMaxCharsHint" },
-      { key: "maxBytes", label: "fieldMemoryMaxBytes", type: "number", hint: "memoryMaxBytesHint" }
+      { key: "inject", group: "memory", label: "fieldMemoryInject", type: "checkbox", hint: "memoryInjectHint" },
+      { key: "scope", group: "memory", label: "fieldMemoryScope", type: "select", options: [["persona", "memoryScopePersona"], ["global", "memoryScopeGlobal"]], hint: "memoryScopeHint" },
+      { key: "layered", group: "memory", label: "fieldMemoryLayered", type: "checkbox", hint: "memoryLayeredHint" },
+      { key: "coreSeparate", group: "memory", label: "fieldMemoryCoreSeparate", type: "checkbox", hint: "memoryCoreSeparateHint" },
+      { key: "coreInjectMaxChars", group: "limits", label: "fieldMemoryCoreInjectMaxChars", type: "number", hint: "memoryCoreInjectMaxCharsHint" },
+      { key: "recall", group: "recall", label: "fieldMemoryRecall", type: "select", options: [["off", "recallOff"], ["keyword", "recallKeyword"]], hint: "memoryRecallHint" },
+      { key: "recallPlacement", group: "recall", label: "fieldMemoryRecallPlacement", type: "select", options: [["context", "recallPlacementContext"], ["system", "recallPlacementSystem"]], hint: "memoryRecallPlacementHint" },
+      { key: "indexMode", group: "recall", label: "fieldMemoryIndexMode", type: "select", options: [["all", "indexAll"], ["recall", "indexRecall"]], hint: "memoryIndexModeHint" },
+      { key: "compactionRecall", group: "recall", label: "fieldMemoryCompactionRecall", type: "checkbox", hint: "memoryCompactionRecallHint" },
+      { key: "recallMaxTopics", group: "limits", label: "fieldMemoryRecallMaxTopics", type: "number", max: 20 },
+      { key: "recallMaxChars", group: "limits", label: "fieldMemoryRecallMaxChars", type: "number", max: 8000 },
+      { key: "injectMaxChars", group: "limits", label: "fieldMemoryInjectMaxChars", type: "number", hint: "memoryMaxCharsHint" },
+      { key: "maxBytes", group: "limits", label: "fieldMemoryMaxBytes", type: "number", hint: "memoryMaxBytesHint" }
     ];
     var MEMORY_DEFAULTS = { inject: true, scope: "persona", layered: true, coreSeparate: false, coreInjectMaxChars: 8000, recall: "keyword", recallPlacement: "context", indexMode: "all", compactionRecall: true, recallMaxTopics: 5, recallMaxChars: 1600, injectMaxChars: 8000, maxBytes: 1048576 };
 
@@ -560,17 +717,24 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
       search: ["M4 10A6 6 0 1 1 16 10A6 6 0 1 1 4 10Z", "M14.243 14.243L20 20"],
       plus: ["M12 4L12 20M4 12L20 12"],
       check: ["M4 11.785L9.617 17.402L20 5.998"],
+      right: ["M9 6L15 12L9 18"],
       back: ["M20.7 12L4.7 12M9.7 17L4.7 12L9.7 7"],
       alert: ["M3 12A9 9 0 1 1 21 12A9 9 0 1 1 3 12Z", "M12 6.5L12 12.5", "M12 16.75L12 16.76"]
     };
     // Layered (duotone-mono) category artwork from the same package, see vendor/kubai-icons.
     var LAYERED_ICONS = {
+      appearance: "<defs><mask id=\"d-o1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\"/><path d=\"M6.762 9.237C6.275 8.75 6.275 7.958 6.762 7.47L11.854 2.378C12.342 1.891 13.134 1.891 13.621 2.378L13.621 2.378C14.109 2.866 14.109 3.658 13.621 4.146L8.53 9.237C8.042 9.725 7.25 9.725 6.762 9.237Z\" fill=\"#000\"/></mask></defs><g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><g><g mask=\"url(#d-o1)\"><g><path d=\"M2.626 13.374C1.845 12.593 1.845 11.327 2.626 10.546L4.641 8.53L7.47 11.359L5.454 13.374C4.673 14.155 3.407 14.155 2.626 13.374Z\" fill=\"currentColor\"/></g></g><g><path opacity=\"0.4\" d=\"M6.762 9.237C6.275 8.75 6.275 7.958 6.762 7.47L11.854 2.378C12.342 1.891 13.134 1.891 13.621 2.378L13.621 2.378C14.109 2.866 14.109 3.658 13.621 4.146L8.53 9.237C8.042 9.725 7.25 9.725 6.762 9.237Z\" fill=\"currentColor\"/></g></g></g>",
+      personas: "<defs><clipPath id=\"d-c1\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M0 0L4.5 0L4.5 16L0 16Z\"/></clipPath></defs><g><g><path opacity=\"0.4\" d=\"M2 4.6C2 3.114 2 2.172 2.586 1.586C3.172 1 4.114 1 5.6 1L10.4 1C11.886 1 12.828 1 13.414 1.586C14 2.172 14 3.114 14 4.6L14 11.4C14 12.886 14 13.828 13.414 14.414C12.828 15 11.886 15 10.4 15L5.6 15C4.114 15 3.172 15 2.586 14.414C2 13.828 2 12.886 2 11.4Z\" fill=\"currentColor\"/></g><g><g clip-path=\"url(#d-c1)\"><path d=\"M2 4.6C2 3.114 2 2.172 2.586 1.586C3.172 1 4.114 1 5.6 1L10.4 1C11.886 1 12.828 1 13.414 1.586C14 2.172 14 3.114 14 4.6L14 11.4C14 12.886 14 13.828 13.414 14.414C12.828 15 11.886 15 10.4 15L5.6 15C4.114 15 3.172 15 2.586 14.414C2 13.828 2 12.886 2 11.4Z\" fill=\"currentColor\"/></g></g><g><path d=\"M7.5 6A1.75 1.75 0 1 1 11 6A1.75 1.75 0 1 1 7.5 6Z\" fill=\"currentColor\"/></g><g><path d=\"M6.25 11.188C6.25 9.841 7.341 8.75 8.688 8.75L9.813 8.75C11.159 8.75 12.25 9.841 12.25 11.188L12.25 11.188C12.25 11.636 11.886 12 11.438 12L7.063 12C6.614 12 6.25 11.636 6.25 11.188Z\" fill=\"currentColor\"/></g></g>",
+      workspaces: "<defs><mask id=\"d-g1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\"/><g><path d=\"M1 9.3C1 8.557 1 8.086 1.293 7.793C1.586 7.5 2.057 7.5 2.8 7.5L11.718 7.5C13.424 7.5 14.366 7.5 14.81 8.179C15.254 8.859 14.876 9.722 14.191 11.284L13.945 11.846C13.555 12.735 13.286 13.349 12.787 13.674C12.289 14 11.619 14 10.648 14L5.5 14C3.643 14 2.464 14 1.732 13.268C1 12.536 1 11.357 1 9.5Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\"/></g></mask><mask id=\"d-o1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\"/><path d=\"M1 9.3C1 8.557 1 8.086 1.293 7.793C1.586 7.5 2.057 7.5 2.8 7.5L11.718 7.5C13.424 7.5 14.366 7.5 14.81 8.179C15.254 8.859 14.876 9.722 14.191 11.284L13.945 11.846C13.555 12.735 13.286 13.349 12.787 13.674C12.289 14 11.619 14 10.648 14L5.5 14C3.643 14 2.464 14 1.732 13.268C1 12.536 1 11.357 1 9.5Z\" fill=\"#000\"/></mask></defs><g><g mask=\"url(#d-o1)\"><g mask=\"url(#d-g1)\"><g><path d=\"M1 4.7C1 3.586 1 2.879 1.439 2.439C1.879 2 2.586 2 3.7 2L5 2C5.415 2 6.121 2 6.561 2.439C7 2.879 7 3.586 7 4L7 4L9 4C10.857 4 12.036 4 12.768 4.732C13.5 5.464 13.5 6.643 13.5 8.5L13.5 9.5C13.5 11.357 13.5 12.536 12.768 13.268C12.036 14 10.857 14 9 14L5.5 14C3.643 14 2.464 14 1.732 13.268C1 12.536 1 11.357 1 9.5Z\" fill=\"currentColor\"/></g></g></g><g><path opacity=\"0.4\" d=\"M1 9.3C1 8.557 1 8.086 1.293 7.793C1.586 7.5 2.057 7.5 2.8 7.5L11.718 7.5C13.424 7.5 14.366 7.5 14.81 8.179C15.254 8.859 14.876 9.722 14.191 11.284L13.945 11.846C13.555 12.735 13.286 13.349 12.787 13.674C12.289 14 11.619 14 10.648 14L5.5 14C3.643 14 2.464 14 1.732 13.268C1 12.536 1 11.357 1 9.5Z\" fill=\"currentColor\"/></g></g>",
+      memory: "<defs><clipPath id=\"d-c1\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M10.75 0L12 0L12 16L10.75 16Z\"/></clipPath><mask id=\"d-o3\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\"/><path d=\"M1 12.334C1 11.724 1 11.253 1.293 10.96C1.586 10.667 2.057 10.667 2.667 10.667L12.334 10.667C12.943 10.667 13.414 10.667 13.707 10.96C14 11.253 14 11.724 14 12.334L14 12.334C14 12.943 14 13.414 13.707 13.707C13.414 14 12.943 14 12.334 14L2.667 14C2.057 14 1.586 14 1.293 13.707C1 13.414 1 12.943 1 12.334Z\" fill=\"#000\"/></mask><clipPath id=\"d-c4\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M11.25 0L12.5 0L12.5 16L11.25 16Z\"/></clipPath></defs><g><g mask=\"url(#d-o3)\"><g><path opacity=\"0.4\" d=\"M1.5 3.667C1.5 3.057 1.5 2.586 1.793 2.293C2.086 2 2.557 2 3.167 2L11.834 2C12.443 2 12.914 2 13.207 2.293C13.5 2.586 13.5 3.057 13.5 3.667L13.5 3.667C13.5 4.276 13.5 4.747 13.207 5.04C12.914 5.333 12.443 5.333 11.834 5.333L3.167 5.333C2.557 5.333 2.086 5.333 1.793 5.04C1.5 4.747 1.5 4.276 1.5 3.667Z\" fill=\"currentColor\"/></g></g><g mask=\"url(#d-o3)\"><g><g clip-path=\"url(#d-c1)\"><path d=\"M1.5 3.667C1.5 3.057 1.5 2.586 1.793 2.293C2.086 2 2.557 2 3.167 2L11.834 2C12.443 2 12.914 2 13.207 2.293C13.5 2.586 13.5 3.057 13.5 3.667L13.5 3.667C13.5 4.276 13.5 4.747 13.207 5.04C12.914 5.333 12.443 5.333 11.834 5.333L3.167 5.333C2.557 5.333 2.086 5.333 1.793 5.04C1.5 4.747 1.5 4.276 1.5 3.667Z\" fill=\"currentColor\"/></g></g></g><g mask=\"url(#d-o3)\"><g><path d=\"M3 8C3 7.39 3 6.919 3.293 6.626C3.586 6.333 4.057 6.333 4.667 6.333L13.334 6.333C13.943 6.333 14.414 6.333 14.707 6.626C15 6.919 15 7.39 15 8L15 8C15 8.609 15 9.08 14.707 9.373C14.414 9.666 13.943 9.666 13.334 9.666L4.667 9.666C4.057 9.666 3.586 9.666 3.293 9.373C3 9.08 3 8.609 3 8Z\" fill=\"currentColor\"/></g></g><g><path opacity=\"0.4\" d=\"M1 12.334C1 11.724 1 11.253 1.293 10.96C1.586 10.667 2.057 10.667 2.667 10.667L12.334 10.667C12.943 10.667 13.414 10.667 13.707 10.96C14 11.253 14 11.724 14 12.334L14 12.334C14 12.943 14 13.414 13.707 13.707C13.414 14 12.943 14 12.334 14L2.667 14C2.057 14 1.586 14 1.293 13.707C1 13.414 1 12.943 1 12.334Z\" fill=\"currentColor\"/></g><g><g clip-path=\"url(#d-c4)\"><path d=\"M1 12.334C1 11.724 1 11.253 1.293 10.96C1.586 10.667 2.057 10.667 2.667 10.667L12.334 10.667C12.943 10.667 13.414 10.667 13.707 10.96C14 11.253 14 11.724 14 12.334L14 12.334C14 12.943 14 13.414 13.707 13.707C13.414 14 12.943 14 12.334 14L2.667 14C2.057 14 1.586 14 1.293 13.707C1 13.414 1 12.943 1 12.334Z\" fill=\"currentColor\"/></g></g></g>",
+      recall: "<defs><mask id=\"d-x0\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\"/><path d=\"M8 4A4 4 0 1 1 16 4A4 4 0 1 1 8 4Z\" fill=\"#000\"/></mask><mask id=\"d-g1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\"/><g><path d=\"M1 6.75A5.75 5.75 0 1 1 12.5 6.75A5.75 5.75 0 1 1 1 6.75Z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"round\"/></g></mask><mask id=\"d-x1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\"/><path d=\"M8 4A4 4 0 1 1 16 4A4 4 0 1 1 8 4Z\" fill=\"#000\"/></mask><mask id=\"d-o1\" maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\"/><g mask=\"url(#d-x1)\"><path d=\"M1 6.75A5.75 5.75 0 1 1 12.5 6.75A5.75 5.75 0 1 1 1 6.75Z\" fill=\"#000\"/></g></mask></defs><g><g mask=\"url(#d-o1)\"><g mask=\"url(#d-g1)\"><g><g mask=\"url(#d-x0)\"><path d=\"M10.379 10.379C10.867 9.891 11.658 9.891 12.146 10.379L14.621 12.854C15.109 13.342 15.109 14.133 14.621 14.621L14.621 14.621C14.133 15.109 13.342 15.109 12.854 14.621L10.379 12.146C9.891 11.658 9.891 10.867 10.379 10.379Z\" fill=\"currentColor\"/></g></g></g></g><g><g mask=\"url(#d-x1)\"><path opacity=\"0.4\" d=\"M1 6.75A5.75 5.75 0 1 1 12.5 6.75A5.75 5.75 0 1 1 1 6.75Z\" fill=\"currentColor\"/></g></g><g><path d=\"M11.503 1.559A0.5 0.5 0 0 1 12.497 1.559A1.75 1.75 0 0 0 14.441 3.503A0.5 0.5 0 0 1 14.441 4.497A1.75 1.75 0 0 0 12.497 6.441A0.5 0.5 0 0 1 11.503 6.441A1.75 1.75 0 0 0 9.559 4.497A0.5 0.5 0 0 1 9.559 3.503A1.75 1.75 0 0 0 11.503 1.559Z\" fill=\"currentColor\"/></g></g>",
       cards: "<g transform=\"translate(8 8) scale(1.083) translate(-8 -8)\"><g><g><path opacity=\"0.4\" d=\"M2 5.6C2 4.114 2 3.172 2.586 2.586C3.172 2 4.114 2 5.6 2L5.7 2C6.443 2 6.914 2 7.207 2.293C7.5 2.586 7.5 3.057 7.5 3.8L7.5 5.7C7.5 6.443 7.5 6.914 7.207 7.207C6.914 7.5 6.443 7.5 5.7 7.5L3.8 7.5C3.057 7.5 2.586 7.5 2.293 7.207C2 6.914 2 6.443 2 5.7ZM8.5 3.8C8.5 3.057 8.5 2.586 8.793 2.293C9.086 2 9.557 2 10.3 2L10.4 2C11.886 2 12.828 2 13.414 2.586C14 3.172 14 4.114 14 5.6L14 5.7C14 6.443 14 6.914 13.707 7.207C13.414 7.5 12.943 7.5 12.2 7.5L10.3 7.5C9.557 7.5 9.086 7.5 8.793 7.207C8.5 6.914 8.5 6.443 8.5 5.7ZM8.5 10.3C8.5 9.557 8.5 9.086 8.793 8.793C9.086 8.5 9.557 8.5 10.3 8.5L12.2 8.5C12.943 8.5 13.414 8.5 13.707 8.793C14 9.086 14 9.557 14 10.3L14 10.4C14 11.886 14 12.828 13.414 13.414C12.828 14 11.886 14 10.4 14L10.3 14C9.557 14 9.086 14 8.793 13.707C8.5 13.414 8.5 12.943 8.5 12.2ZM2 10.3C2 9.557 2 9.086 2.293 8.793C2.586 8.5 3.057 8.5 3.8 8.5L5.7 8.5C6.443 8.5 6.914 8.5 7.207 8.793C7.5 9.086 7.5 9.557 7.5 10.3L7.5 12.2C7.5 12.943 7.5 13.414 7.207 13.707C6.914 14 6.443 14 5.7 14L5.6 14C4.114 14 3.172 14 2.586 13.414C2 12.828 2 11.886 2 10.4Z\" fill=\"currentColor\"/></g><g><path d=\"M2 5.6C2 4.114 2 3.172 2.586 2.586C3.172 2 4.114 2 5.6 2L5.7 2C6.443 2 6.914 2 7.207 2.293C7.5 2.586 7.5 3.057 7.5 3.8L7.5 5.7C7.5 6.443 7.5 6.914 7.207 7.207C6.914 7.5 6.443 7.5 5.7 7.5L3.8 7.5C3.057 7.5 2.586 7.5 2.293 7.207C2 6.914 2 6.443 2 5.7Z\" fill=\"currentColor\"/></g></g></g>",
       settings: "<g><g><path opacity=\"0.4\" d=\"M2.75 8A5.25 5.25 0 1 1 13.25 8A5.25 5.25 0 1 1 2.75 8ZM12.2 8C12.2 7.493 12.2 7.139 12.42 6.92C12.639 6.7 12.993 6.7 13.5 6.7L13.7 6.7C14.207 6.7 14.561 6.7 14.78 6.92C15 7.139 15 7.493 15 8L15 8C15 8.507 15 8.861 14.78 9.08C14.561 9.3 14.207 9.3 13.7 9.3L13.5 9.3C12.993 9.3 12.639 9.3 12.42 9.08C12.2 8.861 12.2 8.507 12.2 8ZM10.97 10.97C11.329 10.611 11.578 10.361 11.889 10.361C12.2 10.361 12.45 10.611 12.808 10.97L12.95 11.111C13.308 11.47 13.558 11.72 13.558 12.031C13.558 12.341 13.308 12.591 12.95 12.95L12.95 12.95C12.591 13.308 12.341 13.558 12.031 13.558C11.72 13.558 11.47 13.308 11.111 12.95L10.97 12.808C10.611 12.45 10.361 12.2 10.361 11.889C10.361 11.578 10.611 11.329 10.97 10.97ZM8 12.2C8.507 12.2 8.861 12.2 9.08 12.42C9.3 12.639 9.3 12.993 9.3 13.5L9.3 13.7C9.3 14.207 9.3 14.561 9.08 14.78C8.861 15 8.507 15 8 15L8 15C7.493 15 7.139 15 6.92 14.78C6.7 14.561 6.7 14.207 6.7 13.7L6.7 13.5C6.7 12.993 6.7 12.639 6.92 12.42C7.139 12.2 7.493 12.2 8 12.2ZM5.03 10.97C5.389 11.329 5.639 11.578 5.639 11.889C5.639 12.2 5.389 12.45 5.03 12.808L4.889 12.95C4.53 13.308 4.28 13.558 3.969 13.558C3.659 13.558 3.409 13.308 3.05 12.95L3.05 12.95C2.692 12.591 2.442 12.341 2.442 12.031C2.442 11.72 2.692 11.47 3.05 11.111L3.192 10.97C3.55 10.611 3.8 10.361 4.111 10.361C4.422 10.361 4.671 10.611 5.03 10.97ZM3.8 8C3.8 8.507 3.8 8.861 3.58 9.08C3.361 9.3 3.007 9.3 2.5 9.3L2.3 9.3C1.793 9.3 1.439 9.3 1.22 9.08C1 8.861 1 8.507 1 8L1 8C1 7.493 1 7.139 1.22 6.92C1.439 6.7 1.793 6.7 2.3 6.7L2.5 6.7C3.007 6.7 3.361 6.7 3.58 6.92C3.8 7.139 3.8 7.493 3.8 8ZM5.03 5.03C4.671 5.389 4.422 5.639 4.111 5.639C3.8 5.639 3.55 5.389 3.192 5.03L3.05 4.889C2.692 4.53 2.442 4.28 2.442 3.969C2.442 3.659 2.692 3.409 3.05 3.05L3.05 3.05C3.409 2.692 3.659 2.442 3.969 2.442C4.28 2.442 4.53 2.692 4.889 3.05L5.03 3.192C5.389 3.55 5.639 3.8 5.639 4.111C5.639 4.422 5.389 4.671 5.03 5.03ZM8 3.8C7.493 3.8 7.139 3.8 6.92 3.58C6.7 3.361 6.7 3.007 6.7 2.5L6.7 2.3C6.7 1.793 6.7 1.439 6.92 1.22C7.139 1 7.493 1 8 1L8 1C8.507 1 8.861 1 9.08 1.22C9.3 1.439 9.3 1.793 9.3 2.3L9.3 2.5C9.3 3.007 9.3 3.361 9.08 3.58C8.861 3.8 8.507 3.8 8 3.8ZM10.97 5.03C10.611 4.671 10.361 4.422 10.361 4.111C10.361 3.8 10.611 3.55 10.97 3.192L11.111 3.05C11.47 2.692 11.72 2.442 12.031 2.442C12.341 2.442 12.591 2.692 12.95 3.05L12.95 3.05C13.308 3.409 13.558 3.659 13.558 3.969C13.558 4.28 13.308 4.53 12.95 4.889L12.808 5.03C12.45 5.389 12.2 5.639 11.889 5.639C11.578 5.639 11.329 5.389 10.97 5.03Z\" fill=\"currentColor\"/></g><g><path d=\"M5.75 8A2.25 2.25 0 1 1 10.25 8A2.25 2.25 0 1 1 5.75 8Z\" fill=\"currentColor\"/></g></g>"
     };
-    function layeredIcon(name, size) {
+    function layeredIcon(name, size, instance) {
+      var artwork = LAYERED_ICONS[name].replace(/(id="|url\(#)(d-)/g, "$1sm-" + instance + "-" + name + "-$2");
       return h("svg", { viewBox: "0 0 16 16", width: size, height: size, fill: "none", "aria-hidden": true, focusable: false,
-        dangerouslySetInnerHTML: { __html: LAYERED_ICONS[name] } });
+        dangerouslySetInnerHTML: { __html: artwork } });
     }
 
     function icon(name, size) {
@@ -652,18 +816,26 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
       var [cardDraft, setCardDraft] = react.useState({});
       var [selected, setSelected] = react.useState(null);
       var [editing, setEditing] = react.useState(false);
+      var [sectionKey, setSectionKey] = react.useState("personas");
       var [showSettings, setShowSettings] = react.useState(false);
+      var [themeJson, setThemeJson] = react.useState("");
+      var [themeError, setThemeError] = react.useState("");
+      var [copyStatus, setCopyStatus] = react.useState("");
+      var promptFallback = react.useRef(null);
       var [query, setQuery] = react.useState("");
       var [readingCover, setReadingCover] = react.useState(false);
       var coverInput = react.useRef(null);
       var coverRead = react.useRef(null);
       var editorTitle = react.useRef(null);
+      var iconInstance = react.useRef(null);
+      if (iconInstance.current === null) iconInstance.current = ++libraryInstanceCount;
       var newButton = react.useRef(null);
       var editorTrigger = react.useRef(null);
       var focusIntent = react.useRef(null);
       var [memDraft, setMemDraft] = react.useState({});
       var [skipDraft, setSkipDraft] = react.useState(null);
       var [templatesDraft, setTemplatesDraft] = react.useState(null);
+      var memoryDirty = Object.keys(memDraft).length > 0 || skipDraft !== null || templatesDraft !== null;
       var [switcherDraft, setSwitcherDraft] = react.useState(null);
       var [busy, setBusy] = react.useState(false);
       var writePending = react.useRef(false);
@@ -690,10 +862,14 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
       }, []);
 
       react.useEffect(function () {
+        if (copyStatus === "themeCopyFailed") promptFallback.current?.select();
+      }, [copyStatus]);
+
+      react.useEffect(function () {
         if (focusIntent.current === "editor") editorTitle.current?.focus();
         if (focusIntent.current === "shelf") {
           var trigger = editorTrigger.current;
-          (trigger?.isConnected ? trigger : newButton.current)?.focus();
+          (trigger?.isConnected && trigger.offsetParent ? trigger : newButton.current)?.focus();
         }
         focusIntent.current = null;
       });
@@ -704,6 +880,7 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
       if (!ready) return h("p", { className: "__sm_status" }, t("loading"));
 
       var value = snapshot.value;
+      var appearance = readAppearance(value.appearance);
       var cards = value.cards && typeof value.cards === "object" ? value.cards : {};
       var cardNames = Object.keys(cards).sort();
       var active = typeof value.active === "string" ? value.active : "";
@@ -940,33 +1117,45 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
       }
 
       function renderShelf() {
-        return h("section", { className: "sm-library-shelf", "aria-label": t("libraryCards") },
-          h("div", { className: "sm-library-tools" },
-            h("p", { className: "sm-subtle", "aria-live": "polite" }, t("libraryCount", { count: visibleCards.length })),
-            cardNames.length > 0 ? h("label", { className: "sm-library-search" }, icon("search", 16),
+        return h("section", { className: "sm-library-shelf sm-main-column", hidden: editing, "aria-label": t("libraryCards") },
+          cardNames.length ? h("div", { className: "sm-library-tools" },
+            h("label", { className: "sm-library-search" }, icon("search", 16),
               h("input", { type: "search", value: query, "aria-label": t("librarySearch"), placeholder: t("librarySearch"),
-                onChange: function (e) { setQuery(e.target.value); } })) : null,
-            h("button", { type: "button", className: "sm-button is-primary", ref: newButton, disabled: locked,
-              onClick: function (event) { onEditCard("", event); } }, icon("plus", 16), t("libraryNew"))
-          ),
+                onChange: function (event) { setQuery(event.target.value); } })),
+            h("p", { className: "sm-subtle", "aria-live": "polite" }, search ? t("libraryCount", { count: visibleCards.length }) : "")) : null,
           visibleCards.length ? h("ul", { className: "sm-gallery" }, visibleCards.map(function (name) {
             var preview = cards[name].split(/\r?\n/).find(function (line) { return line.trim(); });
             return h("li", { key: name },
-              h("button", { type: "button", className: "sm-card", "aria-pressed": name === cardKey, disabled: busy || readingCover,
+              h("button", { type: "button", className: "sm-card", disabled: busy || readingCover,
                 "aria-label": name === active ? name + " · " + t("libraryDefault") : name,
                 onClick: function (event) { onEditCard(name, event); } },
-                coverArt(name, value.cardCovers?.[name]),
+                h("span", { className: "sm-card-plate" }, coverArt(name, value.cardCovers?.[name])),
                 h("span", { className: "sm-card-copy" },
-                  h("span", { className: "sm-card-name" }, name),
-                  name === active ? h("span", { className: "sm-card-default" }, icon("check", 12), t("libraryDefault")) : null,
-                  preview ? h("span", { className: "sm-card-preview" }, preview.trim().replace(/^#{1,6}\s+/, "")) : null)));
-          })) : h("div", { className: "sm-library-empty" }, icon("book", 25),
-            t(cardNames.length ? "libraryNoMatches" : "libraryNoCards"))
+                  h("span", { className: "sm-card-name", title: name }, name),
+                  name === active ? defaultLabel() : null,
+                  preview ? h("span", { className: "sm-card-preview" }, preview.trim()) : null)));
+          })) : h("div", { className: "sm-library-empty" }, layeredIcon("cards", 29),
+            h("p", null, t(cardNames.length ? "libraryNoMatches" : "libraryNoCards")))
         );
       }
 
+      function defaultLabel() {
+        return h("span", { className: "sm-card-default" }, icon("check", 13), t("libraryDefault"));
+      }
+
+      function renderLibraryRail() {
+        return h("aside", { className: "sm-library-rail", hidden: editing, "aria-label": t("libraryDefault") },
+          h("h2", null, t("libraryDefault")),
+          Object.hasOwn(cards, active)
+            ? h("button", { type: "button", className: "sm-rail-role", title: active, disabled: busy || readingCover,
+                onClick: function (event) { onEditCard(active, event); } },
+                coverArt(active, value.cardCovers?.[active]), h("span", null, active), icon("right", 18))
+            : h("p", { className: "sm-subtle sm-rail-none" }, t("noneOption")),
+          h("p", { className: "sm-subtle" }, t("libraryDefaultContext")));
+      }
+
       function renderEditor() {
-        if (!editing && !cardKey) return h("div", { className: "sm-library-editor sm-subtle" }, t("libraryChoose"));
+        if (!editing) return null;
         var exists = Object.hasOwn(cards, cardKey);
         return h("form", { key: cardKey || "\u0000new", className: "sm-library-editor", "aria-label": exists ? cardKey : t("libraryNew"), onKeyDown: function (event) {
           if (event.key === "Escape" && !event.defaultPrevented && !busy && !readingCover) { event.preventDefault(); closeEditor(); }
@@ -974,169 +1163,243 @@ body[data-ds-dark-theme] .sm-library{--sm-paper:#161d1c;--sm-surface:#1f2926;--s
           event.preventDefault();
           if (!locked && dirty) onSaveCard();
         } },
-          h("button", { type: "button", className: "sm-button sm-editor-close", onClick: closeEditor, disabled: busy || readingCover }, icon("back", 15), t("libraryClose")),
-          h("div", { className: "sm-editor-head" }, coverArt(card.name, card.cover),
-            h("div", null, exists ? h("p", { className: "sm-subtle" }, t("libraryEdit")) : null,
-              h("h2", { ref: editorTitle, tabIndex: -1 }, exists ? cardKey : t("libraryNew")),
-              exists && cardKey === active ? h("span", { className: "sm-card-default" }, icon("check", 12), t("libraryDefault")) : null)),
-          h("div", { className: "sm-editor-section" },
-          !cardKey ? h("label", { className: "sm-editor-field" }, t("cardName"),
-            h("input", { type: "text", value: card.name, disabled: locked, placeholder: t("cardNamePlaceholder"),
-              onChange: function (event) { changeCard("name", event.target.value); } })) : null,
-          h("label", { className: "sm-editor-field" }, t("cardContent"),
-            h("textarea", { value: card.content, disabled: locked, spellCheck: false,
-              onChange: function (event) { changeCard("content", event.target.value); } }),
-            h("span", { className: "sm-subtle" }, t("cardContentHint")))),
-          h("fieldset", { className: "sm-editor-covers", disabled: locked },
-            h("legend", null, t("libraryCover")),
-            h("div", { className: "sm-editor-swatches" }, [""].concat(COVER_IDS).map(function (id) {
-              var label = t(COVER_NAMES[id] || "libraryCoverAuto");
-              return h("button", { key: id, type: "button", className: "sm-editor-swatch", "aria-label": label,
-                title: label, "aria-pressed": id === card.cover, onClick: function () { changeCard("cover", id); } },
-                id ? coverArt("", id) : icon("book", 17));
-            })),
-            h("p", { className: "sm-subtle" }, t(isCustomCover(card.cover) ? "libraryCoverCustom" : COVER_NAMES[card.cover] || "libraryCoverAuto")),
-            h("div", { className: "sm-editor-upload" },
-              h("button", { type: "button", className: "sm-button", onClick: function () { coverInput.current?.click(); } },
-                icon("plus", 14), t("libraryCoverUpload")),
-              h("input", { ref: coverInput, type: "file", accept: "image/png,image/jpeg,image/webp", hidden: true, onChange: onCoverFile }),
-              h("p", { className: "sm-subtle" }, t("libraryCoverUploadHint")))),
-          h("div", { className: "sm-editor-section" },
-          h("label", { className: "sm-editor-memory" }, h("input", { type: "checkbox", checked: card.memory, disabled: locked,
-            onChange: function (event) { changeCard("memory", event.target.checked); } }), t("cardMemoryLabel")),
-          h("p", { className: "sm-subtle" }, t("cardMemoryHint"))),
-          h("div", { className: "sm-editor-actions", role: "group", "aria-label": t("libraryEdit") },
-            h("button", { type: "submit", className: "sm-button is-primary", disabled: locked || !dirty }, t("saveCard")),
+          h("div", { className: "sm-editor-main sm-main-column" },
+            h("header", { className: "sm-editor-identity" },
+              h("button", { type: "button", className: "sm-button sm-editor-close", onClick: closeEditor, disabled: busy || readingCover }, icon("back", 15), t("libraryClose")),
+              h(props.panel ? "h1" : "h2", { className: "sm-page-title", ref: editorTitle, tabIndex: -1 }, exists ? cardKey : t("libraryNew")),
+              exists && cardKey === active ? defaultLabel() : null),
+            !cardKey ? h("label", { className: "sm-editor-field" }, t("cardName"),
+              h("input", { type: "text", value: card.name, disabled: locked, placeholder: t("cardNamePlaceholder"),
+                onChange: function (event) { changeCard("name", event.target.value); } })) : null,
+            h("label", { className: "sm-editor-field" }, t("cardContent"),
+              h("textarea", { value: card.content, disabled: locked, spellCheck: false,
+                onChange: function (event) { changeCard("content", event.target.value); } }),
+              h("span", { className: "sm-subtle" }, t("cardContentHint"))),
+            h("div", { className: "sm-editor-section" },
+              h("label", { className: "sm-editor-memory" }, t("cardMemoryLabel"), h("input", { className: "sm-check", type: "checkbox", checked: card.memory, disabled: locked,
+                onChange: function (event) { changeCard("memory", event.target.checked); } })),
+              h("p", { className: "sm-subtle" }, t("cardMemoryHint")))),
+          h("div", { className: "sm-editor-rail" },
+            h("h2", null, t("libraryCover")),
+            coverArt(card.name, card.cover),
+            h("fieldset", { className: "sm-editor-covers", "aria-label": t("libraryCover"), disabled: locked },
+              h("div", { className: "sm-editor-swatches" }, [""].concat(COVER_IDS).map(function (id) {
+                var label = t(COVER_NAMES[id] || "libraryCoverAuto");
+                return h("button", { key: id, type: "button", className: "sm-editor-swatch", "aria-label": label,
+                  title: label, "aria-pressed": id === card.cover, onClick: function () { changeCard("cover", id); } },
+                  id ? coverArt("", id) : icon("book", 17));
+              })),
+              h("p", { className: "sm-subtle" }, t(isCustomCover(card.cover) ? "libraryCoverCustom" : COVER_NAMES[card.cover] || "libraryCoverAuto")),
+              h("div", { className: "sm-editor-upload" },
+                h("button", { type: "button", className: "sm-button", onClick: function () { coverInput.current?.click(); } },
+                  icon("plus", 14), t("libraryCoverUpload")),
+                h("input", { ref: coverInput, type: "file", accept: "image/png,image/jpeg,image/webp", hidden: true, onChange: onCoverFile }),
+                h("p", { className: "sm-subtle" }, t("libraryCoverUploadHint")))),
+            exists ? h("div", { className: "sm-editor-secondary" },
+              cardKey !== active ? h("button", { type: "button", className: "sm-button", disabled: locked || dirty, onClick: function () { onSetActive(cardKey); } }, t("setDefault")) : null,
+              h("button", { type: "button", className: "sm-button is-danger is-text", disabled: locked || dirty, onClick: function () { onDeleteCard(cardKey); } }, t("deleteCard"))) : null),
+          h("div", { className: "sm-editor-actions sm-main-column", role: "group", "aria-label": t("libraryEdit") },
+            h("div", { className: "sm-actions-row" },
+              h("button", { type: "submit", className: "sm-button is-primary", disabled: locked || !dirty }, t("saveCard")),
+              h("button", { type: "button", className: "sm-button", disabled: !dirty || busy || readingCover,
+                onClick: function () {
+                  focusIntent.current = "editor";
+                  setCardDraft({});
+                  setNotice0();
+                } }, t("libraryReset"))),
             saveState(),
-            h("button", { type: "button", className: "sm-button", disabled: !dirty || busy || readingCover, onClick: function () { setCardDraft({}); setNotice0(); } }, t("libraryReset")),
-            exists && cardKey !== active ? h("button", { type: "button", className: "sm-button", disabled: locked || dirty, onClick: function () { onSetActive(cardKey); } }, t("setDefault")) : null,
-            exists ? h("button", { type: "button", className: "sm-button is-danger", disabled: locked || dirty, onClick: function () { onDeleteCard(cardKey); } }, t("deleteCard")) : null),
+            renderFeedback(false))
         );
       }
 
-      // Save result shown next to the save button; one fixed-size slot so nothing shifts.
+      // Keep the result next to the save action even while the document scrolls.
       function saveState() {
         var conflict = error && /^libraryCard(Changed|Exists)$/.test(error.detailKey || "");
         var state = busy ? "saving" : conflict ? "conflict" : error ? "failed" : notice?.key === "saved" ? "saved" : dirty ? "dirty" : "idle";
         var text = { saving: t("saving"), conflict: t("librarySaveConflict"), failed: t("librarySaveFailed"), saved: t("saved"), dirty: t("libraryDirty"), idle: "" }[state];
-        var mark = state === "saved" ? icon("check", 14) : state === "failed" || state === "conflict" ? icon("alert", 14) : state === "saving" ? h("span", { className: "sm-save-spin" }) : null;
-        return h("span", { className: "sm-save-state", "data-state": state, title: text || undefined }, mark, h("span", null, text));
+        var mark = state === "saved" ? icon("check", 14) : state === "failed" || state === "conflict" ? icon("alert", 14) : state === "saving" ? h("span", { className: "sm-save-spin", "aria-hidden": true }) : null;
+        return h("span", { className: "sm-save-state", "data-state": state, role: "status" }, mark, h("span", null, readingCover ? t("libraryCoverProcessing") : text));
+      }
+
+      function renderFeedback(showStatus) {
+        return h("div", { className: "sm-feedback" },
+          showStatus ? h("span", { role: "status" }, busy ? t("saving") : messageText(t, notice) || (memoryDirty ? t("libraryDirty") : "")) : null,
+          error ? h("span", { role: "alert" }, messageText(t, error)) : null);
+      }
+
+      function settingRow(key, label, hint, control, toggle) {
+        return h("label", { key: key, className: "sm-setting-row" + (toggle ? " sm-setting-switch" : "") },
+          h("span", { className: "sm-setting-copy" }, h("span", { className: "sm-setting-label" }, label),
+            hint ? h("span", { className: "sm-subtle" }, hint) : null),
+          control);
+      }
+
+      function settingGroup(title, hint, ...rows) {
+        return h("section", { className: "sm-setting-group" }, h("h2", null, title),
+          hint ? h("p", { className: "sm-subtle" }, hint) : null, ...rows.flat());
+      }
+
+      function renderMemoryFields(group) {
+        return MEMORY_FIELDS.filter(function (field) { return field.group === group; }).map(function (field) {
+          var onChange = function (event) { setMemField(field, field.type === "checkbox" ? event.target.checked : event.target.value); };
+          var control = field.type === "select"
+            ? h("select", { className: "sm-setting-control", value: memDraftValue(field), onChange: onChange },
+                field.options.map(function (option) { return h("option", { key: option[0], value: option[0] }, t(option[1])); }))
+            : field.type === "checkbox"
+              ? h("input", { className: "sm-check", type: "checkbox", checked: Boolean(memDraftValue(field)), onChange: onChange })
+              : h("input", { className: "sm-setting-control", type: "number", min: 1, max: field.max, step: 1, value: memDraftValue(field), onChange: onChange });
+          return settingRow(field.key, t(field.label), field.hint ? t(field.hint) : null, control, field.type === "checkbox");
+        });
+      }
+
+      function selectTheme(selection) {
+        runWrite(function () {
+          var latest = readAppearance(scope.getSnapshot().value?.appearance);
+          if (selection.startsWith("custom:") && !latest.themes.some(function (theme) { return "custom:" + theme.name === selection; })) {
+            throw cardError("themeMissing");
+          }
+          return [{ op: "set", path: ["appearance"], value: { selection: selection, themes: latest.themes } }];
+        });
+      }
+
+      function importTheme() {
+        var theme;
+        try { theme = JSON.parse(themeJson); } catch { /* malformed JSON is reported below */ }
+        if (!validTheme(theme)) { setThemeError("themeInvalid"); return; }
+        setThemeError("");
+        runWrite(function () {
+          var latest = readAppearance(scope.getSnapshot().value?.appearance);
+          if (latest.themes.some(function (saved) { return saved.name === theme.name; })) throw cardError("themeDuplicate");
+          if (latest.themes.length >= THEME_LIMIT) throw cardError("themeLimit");
+          return [{ op: "set", path: ["appearance"], value: {
+            selection: "custom:" + theme.name, themes: latest.themes.concat(theme)
+          } }];
+        }, function () { setThemeJson(""); });
+      }
+
+      function themeExample() {
+        return JSON.stringify({ version: 1, name: t("themeExampleName"), base: "light", colors: { primary: "#315846" } });
+      }
+
+      function renderAppearance() {
+        var example = themeExample();
+        var prompt = t("themeAgentPrompt", { example: example });
+        return [
+          settingGroup(t("themeTitle"), t("themeScope"),
+            settingRow("theme", t("themeChoice"), null,
+              h("select", { className: "sm-setting-control", value: appearance.selection,
+                onChange: function (event) { selectTheme(event.target.value); } },
+                h("option", { value: "host" }, t("themeHost")),
+                h("option", { value: "light" }, t("themeLight")),
+                h("option", { value: "dark" }, t("themeDark")),
+                appearance.themes.map(function (theme) { return h("option", { key: theme.name, value: "custom:" + theme.name }, theme.name); }))),
+            value.appearance?.selection?.startsWith?.("custom:") && !appearance.selected
+              ? h("p", { className: "sm-subtle" }, t("themeMissing")) : null,
+            h("ul", { className: "sm-theme-swatch-list", "aria-label": t("themePalette") },
+              Object.entries(THEME_TOKENS).map(function ([token, [property, label]]) {
+                return h("li", { key: token }, h("span", { className: "sm-theme-swatch", role: "img", "aria-label": t(label),
+                  title: t(label), style: { backgroundColor: "var(" + property + ")" } }));
+              }))),
+          settingGroup(t("themeImportTitle"), null,
+            h("div", { className: "sm-theme-form" },
+              h("label", { className: "sm-editor-field" }, t("themeJson"),
+                h("textarea", { className: "sm-theme-json", value: themeJson, maxLength: 8192, placeholder: example,
+                  spellCheck: false, "aria-invalid": themeError ? true : undefined,
+                  onChange: function (event) { setThemeJson(event.target.value); setThemeError(""); setNotice0(); } })),
+              themeError ? h("p", { className: "sm-feedback", role: "alert" }, t(themeError)) : null,
+              h("div", null, h("button", { className: "sm-button is-primary", type: "button", disabled: !themeJson.trim(), onClick: importTheme }, t("themeImport")))),
+            h("div", { className: "sm-theme-prompt" },
+              h("button", { className: "sm-button", type: "button", onClick: async function () {
+                try {
+                  await navigator.clipboard.writeText(prompt);
+                  setCopyStatus("themeCopied");
+                } catch {
+                  setCopyStatus("themeCopyFailed");
+                }
+              } }, t("themeCopy")),
+              copyStatus ? h("p", { className: "sm-subtle", role: "status" }, t(copyStatus)) : null,
+              copyStatus === "themeCopyFailed" ? h("textarea", { ref: promptFallback, className: "sm-theme-json", "aria-label": t("themePromptLabel"), readOnly: true, value: prompt }) : null))
+        ];
       }
 
       function renderSettings() {
-        return h("fieldset", { className: "__sm_root dsh-flat sm-library-settings", hidden: !showSettings, disabled: locked },
-          h("p", { className: "__sm_hint" }, t("intro")),
-
-          h("div", { className: "__sm_group" },
-            h("label", { className: "__sm_field" },
-              h("span", { className: "__sm_row" },
-                h("input", { className: "__sm_check", type: "checkbox", checked: switcherDraft !== null ? switcherDraft : value.showPersonaSwitcher !== false, disabled: busy, onChange: function (e) {
-                  if (writePending.current) return;
-                  var checked = e.target.checked;
-                  setSwitcherDraft(checked);
-                  runWrite([{ op: "set", path: ["showPersonaSwitcher"], value: checked }], function () { setSwitcherDraft(null); });
-                } }),
-                h("span", { className: "__sm_label" }, t("showPersonaSwitcher"))
-              ),
-              h("span", { className: "__sm_hint" }, t("showPersonaSwitcherHint"))
-            ),
-            h("label", { className: "__sm_field" },
-              h("span", { className: "__sm_label" }, t("libraryDefault")),
-              h("span", { className: "__sm_hint" }, t("activeHint")),
-              h("select", { className: "__sm_input", value: active || "", disabled: busy, onChange: function (e) { var v = e.target.value; if (!v) runWrite([{ op: "unset", path: ["active"] }]); else onSetActive(v); } },
-                h("option", { value: "" }, t("noneOption")),
-                cardNames.map(function (n) { return h("option", { key: n, value: n }, n); })
-              )
-            )
-          ),
-
-          // ── per-workspace persona mapping ────────────────────────────────
-          h("div", { className: "__sm_group" },
-            h("p", { className: "__sm_label", style: { margin: 0 } }, t("wsTitle")),
-            h("p", { className: "__sm_hint", style: { margin: "0 0 2px" } }, t("wsHint")),
-            wsList.length === 0
-              ? h("p", { className: "__sm_hint" }, t("wsEmpty"))
-              : h("div", { className: "__sm_cardList" },
-                  wsList.map(function (ws) {
-                    var current = wsMap[ws.path] || "";
-                    if (current && current !== "none" && !(current in cards)) current = "";
-                    return h("label", { key: ws.path, className: "__sm_field" },
-                      h("span", { className: "__sm_label", title: ws.path }, (ws.title || ws.path)),
-                      h("select", { className: "__sm_input", value: current, disabled: busy, onChange: function (e) { onWsChange(ws.path, e.target.value); } },
-                        h("option", { value: "" }, t("wsFollow")),
-                        h("option", { value: "none" }, t("noneOption")),
-                        cardNames.map(function (n) { return h("option", { key: n, value: n }, n); })
-                      )
-                    );
-                  })
-                )
-          ),
-
-          // ── memory (plugin-managed) ──────────────────────────────────────
-          h("div", { className: "__sm_group" },
-            h("p", { className: "__sm_label", style: { margin: 0 } }, t("memoryTitle")),
-            h("p", { className: "__sm_hint", style: { margin: "0 0 2px" } }, t("memoryIntro")),
-            h("label", { className: "__sm_field" },
-              h("span", { className: "__sm_row" },
-                h("input", { className: "__sm_check", type: "checkbox", checked: skipValue(), onChange: function (e) { setSkipDraft(e.target.checked); setNotice0(); } }),
-                h("span", { className: "__sm_label" }, t("fieldSkipSubagents"))
-              ),
-              h("span", { className: "__sm_hint" }, t("skipSubagentsHint"))
-            ),
-            h("label", { className: "__sm_field" },
-              h("span", { className: "__sm_row" },
-                h("input", { className: "__sm_check", type: "checkbox", checked: templatesValue(), onChange: function (e) { setTemplatesDraft(e.target.checked); setNotice0(); } }),
-                h("span", { className: "__sm_label" }, t("fieldAllowTemplates"))
-              ),
-              h("span", { className: "__sm_hint" }, t("allowTemplatesHint"))
-            ),
-            MEMORY_FIELDS.map(function (f) {
-              if (f.type === "select") {
-                return h("label", { key: f.key, className: "__sm_field" },
-                  h("span", { className: "__sm_label" }, t(f.label)),
-                  h("select", { className: "__sm_input", value: memDraftValue(f), onChange: function (e) { setMemField(f, e.target.value); } },
-                    f.options.map(function (option) { return h("option", { key: option[0], value: option[0] }, t(option[1])); })),
-                  f.hint ? h("span", { className: "__sm_hint" }, t(f.hint)) : null
-                );
-              }
-              if (f.type === "checkbox") {
-                return h("label", { key: f.key, className: "__sm_field" },
-                  h("span", { className: "__sm_row" },
-                    h("input", { className: "__sm_check", type: "checkbox", checked: Boolean(memDraftValue(f)), onChange: function (e) { setMemField(f, e.target.checked); } }),
-                    h("span", { className: "__sm_label" }, t(f.label))
-                  ),
-                  f.hint ? h("span", { className: "__sm_hint" }, t(f.hint)) : null
-                );
-              }
-              return h("label", { key: f.key, className: "__sm_field" },
-                h("span", { className: "__sm_label" }, t(f.label)),
-                h("input", { className: "__sm_input", type: "number", min: 1, max: f.max, step: 1, value: memDraftValue(f), onChange: function (e) { setMemField(f, e.target.value); } }),
-                f.hint ? h("span", { className: "__sm_hint" }, t(f.hint)) : null
-              );
-            }),
-            h("div", { className: "__sm_actions" },
-              h("button", { type: "button", className: "__sm_btn __sm_btnPrimary", onClick: onSaveMemory, disabled: busy }, t("save"))
-            )
-          )
-        );
+        var cardOptions = cardNames.map(function (name) { return h("option", { key: name, value: name }, name); });
+        var memorySection = ["memory", "recall", "limits"].includes(sectionKey);
+        function showSection(key, ...groups) {
+          return h("div", { className: "sm-settings-content", hidden: sectionKey !== key }, ...groups);
+        }
+        return h("div", { className: "sm-library-settings", hidden: !showSettings },
+          h("label", { className: "sm-settings-picker sm-main-column" }, h("span", null, t("librarySettingsCategories")),
+            h("select", { value: sectionKey, onChange: function (event) { setSectionKey(event.target.value); } },
+              SETTINGS_SECTIONS.map(function (section) { return h("option", { key: section[0], value: section[0] }, t(section[1])); }))),
+          h("fieldset", { className: "sm-settings-fields sm-main-column", disabled: locked, "aria-label": t("librarySettings") },
+            showSection("personas",
+              settingGroup(t("libraryDefault"), null,
+                settingRow("active", t("librarySettingsNewSessions"), t("libraryDefaultContext"),
+                  h("select", { className: "sm-setting-control", value: active || "", disabled: busy, onChange: function (event) {
+                    var name = event.target.value;
+                    if (!name) runWrite([{ op: "unset", path: ["active"] }]);
+                    else onSetActive(name);
+                  } }, h("option", { value: "" }, t("noneOption")), cardOptions))),
+              settingGroup(t("librarySettingsSessions"), null,
+                settingRow("switcher", t("showPersonaSwitcher"), t("showPersonaSwitcherHint"),
+                  h("input", { className: "sm-check", type: "checkbox", checked: switcherDraft !== null ? switcherDraft : value.showPersonaSwitcher !== false, disabled: busy, onChange: function (event) {
+                    if (writePending.current) return;
+                    var checked = event.target.checked;
+                    setSwitcherDraft(checked);
+                    runWrite([{ op: "set", path: ["showPersonaSwitcher"], value: checked }], function () { setSwitcherDraft(null); });
+                  } }), true))),
+            showSection("workspaces",
+              settingGroup(t("librarySettingsWorkspaces"), t("wsHint"),
+                wsList.length ? wsList.map(function (ws) {
+                  var current = wsMap[ws.path] || "";
+                  if (current && current !== "none" && !(current in cards)) current = "";
+                  return settingRow(ws.path, ws.title || ws.path, ws.title && ws.title !== ws.path ? ws.path : null,
+                    h("select", { className: "sm-setting-control", value: current, disabled: busy, onChange: function (event) { onWsChange(ws.path, event.target.value); } },
+                      h("option", { value: "" }, t("wsFollow")), h("option", { value: "none" }, t("noneOption")), cardOptions));
+                }) : h("p", { className: "sm-subtle" }, t("wsEmpty")))),
+            showSection("memory",
+              settingGroup(t("librarySettingsMemory"), null, renderMemoryFields("memory")),
+              settingGroup(t("librarySettingsPrompts"), null,
+                settingRow("skip", t("fieldSkipSubagents"), t("skipSubagentsHint"),
+                  h("input", { className: "sm-check", type: "checkbox", checked: skipValue(), onChange: function (event) { setSkipDraft(event.target.checked); setNotice0(); } }), true),
+                settingRow("templates", t("fieldAllowTemplates"), t("allowTemplatesHint"),
+                  h("input", { className: "sm-check", type: "checkbox", checked: templatesValue(), onChange: function (event) { setTemplatesDraft(event.target.checked); setNotice0(); } }), true))),
+            showSection("recall", settingGroup(t("librarySettingsRecall"), null, renderMemoryFields("recall"))),
+            showSection("limits", settingGroup(t("librarySettingsLimits"), null, renderMemoryFields("limits"))),
+            sectionKey === "appearance" ? showSection("appearance", ...renderAppearance()) : null,
+            h("div", { className: "sm-settings-footer" },
+              memorySection || memoryDirty ? h("button", { type: "button", className: "sm-button is-primary", onClick: onSaveMemory, disabled: busy }, t("save")) : null,
+              renderFeedback(true))),
+          h("aside", { className: "sm-settings-rail", "aria-label": t("librarySettingsCategories") },
+            h("nav", { className: "sm-settings-nav", "aria-label": t("librarySettingsCategories") },
+              h("h2", null, t("librarySettingsCategories")),
+              h("ul", null, SETTINGS_SECTIONS.map(function (section) {
+                var [key, label, description, artwork] = section;
+                return h("li", { key: key },
+                  h("button", { type: "button", className: "sm-category", "data-category": key, "aria-current": sectionKey === key ? "true" : undefined,
+                    onClick: function () { setSectionKey(key); } },
+                    layeredIcon(artwork, 34, iconInstance.current), h("span", null, h("span", { className: "sm-category-name" }, t(label)), h("span", { className: "sm-subtle" }, t(description)))));
+              })))));
       }
 
-      return h("section", { className: "sm-library " + (props.panel ? "is-panel" : "is-embedded"), "aria-label": t("libraryTitle") },
+      return h("section", { className: "sm-library " + (props.panel ? "is-panel" : "is-embedded"), "aria-label": t("libraryTitle"),
+        "data-theme": appearance.selected?.base || appearance.selection, style: themeProperties(appearance.selected) },
         h("div", { className: "sm-library-inner" },
-          h("header", { className: "sm-library-head" },
-            h("span", { className: "sm-library-mark" }, icon("book", 24)),
-            h("div", null, h(props.panel ? "h1" : "h2", null, t("libraryTitle")), h("p", null, t("libraryDescription")))),
-          h("nav", { className: "sm-library-nav", "aria-label": t("libraryTitle"), "data-view": showSettings ? "settings" : "cards" },
-            h("span", { className: "sm-library-nav-pill", "aria-hidden": true }),
-            h("button", { type: "button", "aria-pressed": !showSettings, onClick: function () { setShowSettings(false); setNotice0(); } }, layeredIcon("cards", 16), t("libraryCards")),
-            h("button", { type: "button", "aria-pressed": showSettings, onClick: function () { setShowSettings(true); setNotice0(); } }, layeredIcon("settings", 16), t("librarySettings"))),
-          h("div", { className: "sm-library-body" + (editing ? " is-editing" : ""), hidden: showSettings }, renderShelf(), renderEditor()),
-          renderSettings(),
-          h("div", { className: "sm-feedback" },
-            h("span", { role: "status" }, busy ? t("saving") : readingCover ? t("libraryCoverProcessing") : messageText(t, notice)),
-            error ? h("span", { role: "alert" }, messageText(t, error)) : null)
-        ));
+          h("header", { className: "sm-library-head sm-main-column" },
+            h("div", { className: "sm-page-tools" },
+              h("nav", { className: "sm-library-nav", "aria-label": t("libraryTitle"), "data-view": showSettings ? "settings" : "cards" },
+                h("span", { className: "sm-library-nav-pill", "aria-hidden": true }),
+                h("button", { type: "button", "aria-pressed": !showSettings, onClick: function () { setShowSettings(false); setNotice0(); } }, t("libraryCards")),
+                h("button", { type: "button", "aria-pressed": showSettings, onClick: function () { setShowSettings(true); setNotice0(); } }, t("librarySettings"))),
+              !showSettings && !editing ? h("button", { ref: newButton, type: "button", className: "sm-button is-primary", disabled: locked,
+                onClick: function (event) { onEditCard("", event); } }, icon("plus", 16), t("libraryNew")) : null),
+            showSettings || !editing ? h(props.panel ? "h1" : "h2", { className: "sm-page-title" }, t(showSettings ? "librarySettings" : "libraryTitle")) : null,
+            !showSettings && !editing && cardNames.length ? h("p", { className: "sm-subtle" }, t("libraryCount", { count: cardNames.length })) : null),
+          h("div", { className: "sm-library-body", hidden: showSettings }, renderShelf(), renderLibraryRail(), renderEditor()),
+          renderSettings()));
     }
+
 
     // ── per-session persona switcher ───────────────────────────────────────
     function PersonaSwitcher(props) {

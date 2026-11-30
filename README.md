@@ -38,6 +38,18 @@ Web 将 `desktop` 改为 `web`。安装后重启 DSH，从左侧栏打开 **角�
 
 ## 记忆与设置
 
+### 外观
+
+在 **角色卡库 → 设置 → 外观** 中，Soul MD 可跟随 DSH 外观，或使用浅色、深色和已保存的自定义主题。配色同时应用到侧栏入口和插件详情入口。
+
+将主题 JSON 粘贴到 **粘贴主题 JSON**，再选择 **导入并启用**。格式为 `version: 1`、1–48 字的唯一 `name`、`light` 或 `dark` 的 `base`，以及至少指定一个颜色的 `colors`。
+
+```json
+{"version":1,"name":"苔原","base":"light","colors":{"primary":"#315846"}}
+```
+
+`colors` 支持 `background`（底色）、`surface`（控件表面）、`text`（正文）、`muted`（次要文字）、`border`（分隔线）、`selection`（选中和次要控件）、`primary`（主要操作）及 `focus`（键盘焦点）。颜色使用 `#RRGGBB`，省略的颜色沿用 `base`。可保存 12 套自定义主题。用 **复制给 DSH Agent 的提示词** 让 Agent 生成可直接导入的 JSON。
+
 | 设置 | 默认值 | 作用 |
 | --- | --- | --- |
 | `showPersonaSwitcher` | `true` | 显示新会话页和聊天标题栏的人设选择器；隐藏不会更改已有的会话选择 |

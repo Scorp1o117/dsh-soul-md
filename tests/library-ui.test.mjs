@@ -15,7 +15,8 @@ test("library cards are native buttons with a visible focus ring and aria label"
 });
 
 test("library theme tokens cover light and host dark theme", () => {
-  assert.match(source, /body\[data-ds-dark-theme\] \.sm-library\{--sm-paper/);
+  assert.match(source, /body\[data-ds-dark-theme\] \.sm-library:not\(\[data-theme=light\]\)/);
+  assert.match(source, /\.sm-library\[data-theme=dark\]\{--sm-paper/);
 });
 
 test("view switch moves only a selection pill", () => {

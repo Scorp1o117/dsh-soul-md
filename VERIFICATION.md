@@ -59,3 +59,9 @@
 - Both Web versions previewed a local PNG as a 512 px compressed custom cover, confirmed the save, and showed the image in the gallery and editor after reload. The oldest Web version also restored an automatic cover after saving and reloading.
 - The final polish was exercised in DSH Web 0.2.2-rc.5 in wide and narrow layouts. Browser checks covered keyboard editing and saving, restoring focus when returning to the gallery, visible save feedback, and reduced motion in the dark theme. The [verification report](evidence/issue-30/report.md) includes the screenshots and results from each pass.
 - `npm test` passed 109 tests, including failed and conflicting saves that preserve the draft. The packed tarball contains `client.js`, `index.js`, and the Kubai MIT notice.
+
+## 2026-11-30 · 0.14.0 Character Library redesign and themes
+
+- The approved redesign was exercised in official DSH Web 0.2.2-rc.5. Checks covered the wide settings categories, narrow category selector and editor, keyboard navigation, cover and persona saves, and focus restoration. The appearance checks covered following DSH, explicit light and dark modes, custom JSON import and persistence, invalid input, shared settings across both entry points, and copying the Agent prompt in Chinese and English.
+- Official DSH Web 0.2.0-rc.2 was exercised from the sidebar. Search, editing, saving and reloading, explicit dark mode persistence, and switching back to follow DSH passed. Native Windows Desktop window interaction was not tested.
+- The [visual review report](evidence/maiwork-redesign/report.md) includes the screenshots and details for both Web hosts.
