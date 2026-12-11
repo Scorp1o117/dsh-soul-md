@@ -53,6 +53,7 @@ Supported color keys are `background`, `surface`, `text`, `muted`, `border`, `se
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | `showPersonaSwitcher` | `true` | Show the new-session and conversation-header selectors; hiding them preserves existing session choices |
+| `memory.dir` | `""` | Memory root. Empty uses `$DSH_HOME/soul-md/memory`; absolute paths are used as-is and relative paths resolve under `$DSH_HOME` |
 | `memory.inject` | `true` | Inject the memory section into the prompt |
 | `memory.disabledCards` | `[]` | Persona card names with memory disabled. Change and save the switch in the card editor |
 | `memory.layered` | `true` | Enable core + topics; turn off for single-file memory |
@@ -69,6 +70,12 @@ Supported color keys are `background`, `surface`, `text`, `muted`, `border`, `se
 
 Turn off **Memory** in the card editor and save to stop memory injection and recall for that card. All `memory_*` tools reject calls for that card, including from delegated subagents and team members. `soul_read` and `soul_update` still work. Memory files are kept and become available again when memory is re-enabled. Tool names may still appear in the tool list. Sessions with no persona card continue to use global memory.
 
+`memory.dir` selects the memory root and defaults to `$DSH_HOME/soul-md/memory`. The current DSH host exposes settings only per profile plugin entry and has no workspace/project settings API a plugin can read, so the effective order is **profile setting > default directory**; a project-level override is not available. Absolute values are used as-is and relative values resolve under `$DSH_HOME`.
+
+An invalid value fails closed. A non-string, a path that is an existing file, or a path that cannot be created or accessed makes every `memory_*` tool reject with an error naming `memory.dir` and the resolved path; prompt injection and recall also stop instead of reading the default directory or global memory from another directory.
+
+With an explicit root, when a scope has no memory there but the default root has some, the first read (or the first write, before it appends) copies `core.md`, `topics/*.md` and the legacy single file once and logs the import. Old files are kept. Later runs do not import again and never overwrite newer data in the configured root. This is copy-on-first-read, not a cross-directory read fallback.
+
 With layered memory enabled, ask the agent to review the current conversation with `memory_digest`. It sends recent conversation text and relevant memory excerpts to the current model and returns proposed additions, rewrites, or deletions for your review.
 
 Switching memory scope changes which files later requests can access. Existing memory files stay in place. Content already in conversation history, runtime-context snapshots, or tool results stays in the session after a scope change or after memory is turned off.
@@ -81,7 +88,7 @@ The topic index and recall summaries use the heading and first body line of the 
 
 With no `topic`, `memory_read` returns the core file body in `content` and the topic index in a separate `index` field. The index is rendered from `topics/*.md` on every assembly and belongs to no memory file: `memory_rewrite` strips a copied index section before writing and reports the stripped byte count, an index snapshot stored in `core.md` by an older release is ignored on read and injection, and the next append or rewrite clears it from the file. Single-file memory (layered mode off) is untouched, so a heading of that name stays ordinary content there.
 
-Persona settings live in the current profile; memory defaults to `$DSH_HOME/soul-md/memory/`. Back up and manage those files as needed. The interface follows the DSH language setting.
+Persona settings live in the current profile; memory defaults to `$DSH_HOME/soul-md/memory/` and can be changed with `memory.dir`. Back up and manage those files as needed. The interface follows the DSH language setting.
 
 ## Development and feedback
 

@@ -355,6 +355,45 @@ test("memory scope, core budget and recall settings save through one revision fe
   assert.equal(calls, 2, "invalid result limit must not be sent to the host");
 });
 
+test("the memory directory field saves text and can reset to the default", async () => {
+  const snapshot = { status: "ready", writable: true, revision: 1, value: {
+    cards: {}, memory: { dir: "D:\\memory" },
+  } };
+  let calls = 0;
+  const scope = {
+    getSnapshot: () => snapshot,
+    async mutate(ops, revision) {
+      assert.equal(revision, snapshot.revision);
+      calls++;
+      for (const op of ops) snapshot.value[op.path[0]] = op.value;
+      snapshot.revision++;
+      return true;
+    },
+  };
+  const render = mountSwitcher(scope, "plugins.bundle.config");
+  const control = () => allNodes(render()).find((node) => node.type === "label" && node.props.key === "dir")
+    && allNodes(allNodes(render()).find((node) => node.type === "label" && node.props.key === "dir"))
+      .find((node) => node.type === "input");
+  assert.equal(control().props.type, "text");
+  assert.equal(control().props.value, "D:\\memory");
+  control().props.onChange({ target: { value: "relative/memory" } });
+  const save = () => allNodes(render()).filter((node) => node.type === "button" && node.children.includes("save")).at(-1);
+  save().props.onClick();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(calls, 1);
+  assert.equal(snapshot.value.memory.dir, "relative/memory");
+
+  const remounted = mountSwitcher(scope, "plugins.bundle.config");
+  assert.ok(allNodes(remounted()).some((node) => node.type === "input" && node.props.value === "relative/memory"));
+  const remountControl = allNodes(allNodes(remounted()).find((node) => node.type === "label" && node.props.key === "dir"))
+    .find((node) => node.type === "input");
+  remountControl.props.onChange({ target: { value: "" } });
+  allNodes(remounted()).filter((node) => node.type === "button" && node.children.includes("save")).at(-1).props.onClick();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(calls, 2);
+  assert.equal(snapshot.value.memory.dir, "");
+});
+
 test("appearance imports only safe palettes and follows the host for an unavailable saved theme", async () => {
   const snapshot = { status: "ready", writable: true, revision: 1, value: { cards: { A: "original" } } };
   let calls = 0;

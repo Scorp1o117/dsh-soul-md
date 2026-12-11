@@ -472,6 +472,8 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
       wsEmpty: "还没有工作区记录——在会话页新建/选择一个工作区后，这里会出现它的设置。",
       wsName: "工作区",
       fieldMemoryInject: "注入为 soul:memory 提示词段落",
+      fieldMemoryDir: "记忆目录",
+      memoryDirHint: "留空使用 $DSH_HOME/soul-md/memory。绝对路径原样使用；相对路径相对 $DSH_HOME 解析。配置值无效时记忆读写会报错停止，不会回退到其他目录。",
       fieldMemoryLayered: "启用分层记忆（core + topics 索引）",
       fieldMemoryScope: "记忆作用域",
       memoryScopePersona: "人设记忆",
@@ -623,6 +625,8 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
       wsEmpty: "No workspace records yet — create/select a workspace in the session page and its setting appears here.",
       wsName: "Workspace",
       fieldMemoryInject: "Inject as soul:memory prompt section",
+      fieldMemoryDir: "Memory directory",
+      memoryDirHint: "Empty uses $DSH_HOME/soul-md/memory. Absolute paths are used as-is; relative paths resolve under $DSH_HOME. An invalid value stops memory reads and writes instead of falling back.",
       fieldMemoryLayered: "Enable layered memory (core + topic index)",
       fieldMemoryScope: "Memory scope",
       memoryScopePersona: "Persona memory",
@@ -695,6 +699,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
     }
 
     var MEMORY_FIELDS = [
+      { key: "dir", group: "memory", label: "fieldMemoryDir", type: "text", hint: "memoryDirHint" },
       { key: "inject", group: "memory", label: "fieldMemoryInject", type: "checkbox", hint: "memoryInjectHint" },
       { key: "scope", group: "memory", label: "fieldMemoryScope", type: "select", options: [["persona", "memoryScopePersona"], ["global", "memoryScopeGlobal"]], hint: "memoryScopeHint" },
       { key: "layered", group: "memory", label: "fieldMemoryLayered", type: "checkbox", hint: "memoryLayeredHint" },
@@ -709,7 +714,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
       { key: "injectMaxChars", group: "limits", label: "fieldMemoryInjectMaxChars", type: "number", hint: "memoryMaxCharsHint" },
       { key: "maxBytes", group: "limits", label: "fieldMemoryMaxBytes", type: "number", hint: "memoryMaxBytesHint" }
     ];
-    var MEMORY_DEFAULTS = { inject: true, scope: "persona", layered: true, coreSeparate: false, coreInjectMaxChars: 8000, recall: "keyword", recallPlacement: "context", indexMode: "all", compactionRecall: true, recallMaxTopics: 5, recallMaxChars: 1600, injectMaxChars: 8000, maxBytes: 1048576 };
+    var MEMORY_DEFAULTS = { dir: "", inject: true, scope: "persona", layered: true, coreSeparate: false, coreInjectMaxChars: 8000, recall: "keyword", recallPlacement: "context", indexMode: "all", compactionRecall: true, recallMaxTopics: 5, recallMaxChars: 1600, injectMaxChars: 8000, maxBytes: 1048576 };
 
     // Line artwork adapted from kubai-icons-static 0.18.0 (MIT, see vendor/KUBAI-LICENSE).
     var ICON_PATHS = {
@@ -1077,6 +1082,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
           else if (f.type === "select") {
             if (f.options.some(function (option) { return option[0] === cur; })) out[f.key] = cur;
           }
+          else if (f.type === "text") out[f.key] = String(cur);
           else {
             var number = Number(cur);
             if (String(cur).trim() === "" || !Number.isSafeInteger(number) || number < 1 || (f.max && number > f.max)) return;
@@ -1089,7 +1095,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
         var out = {};
         MEMORY_FIELDS.forEach(function (f) {
           var cur = value.memory?.[f.key] ?? MEMORY_DEFAULTS[f.key];
-          out[f.key] = f.type === "checkbox" ? Boolean(cur) : f.type === "select" ? String(cur) : Number(cur);
+          out[f.key] = f.type === "checkbox" ? Boolean(cur) : f.type === "select" || f.type === "text" ? String(cur) : Number(cur);
         });
         return out;
       }
@@ -1247,6 +1253,8 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
                 field.options.map(function (option) { return h("option", { key: option[0], value: option[0] }, t(option[1])); }))
             : field.type === "checkbox"
               ? h("input", { className: "sm-check", type: "checkbox", checked: Boolean(memDraftValue(field)), onChange: onChange })
+              : field.type === "text"
+                ? h("input", { className: "sm-setting-control", type: "text", value: memDraftValue(field), placeholder: "$DSH_HOME/soul-md/memory", onChange: onChange })
               : h("input", { className: "sm-setting-control", type: "number", min: 1, max: field.max, step: 1, value: memDraftValue(field), onChange: onChange });
           return settingRow(field.key, t(field.label), field.hint ? t(field.hint) : null, control, field.type === "checkbox");
         });

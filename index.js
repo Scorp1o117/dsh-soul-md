@@ -5,8 +5,10 @@
  * live in the `soul-md` settings namespace as `cards: { name -> markdown }`
  * plus an `active` default and a per-session `sessions` map; the settings
  * page offers a simple name + content form. Memory files are managed by the
- * plugin under `$DSH_HOME/soul-md/memory/` (`global.md` plus one file per
- * card) and are created on demand.
+ * plugin under `$DSH_HOME/soul-md/memory/` by default, or under the configured
+ * `memory.dir` root (`global.md` plus one file per card); directories and
+ * files are created on demand. `memory.dir` is resolved from profile settings
+ * because this host exposes no per-workspace/project settings seam.
  *
  * Resolution per prompt assembly:
  *   persona: session choice (chat switcher) > workspace mapping > active default card > none
@@ -37,6 +39,7 @@ import z from "@deepseek-ai/schemastery";
 import { resolveDshHome } from "@deepseek-ai/dsh-home-paths";
 import { defineTool } from "@deepseek-ai/dsh-tools";
 import { createMemoryLayout, normalizeMemoryTopic, retainMemoryEnds, stripTopicIndex } from "./memory-layout.js";
+import { DEFAULT_MEMORY_SUBDIR, ensureMemoryDirectory, importLegacyMemory, resolveMemoryDir } from "./memory-dir.js";
 import { DIGEST, DIGEST_INSTRUCTIONS, parseDigestOutput, renderDigestTranscript } from "./digest.js";
 import { skipsSubagentSections } from "./subagents.js";
 import { boundedInteger, renderRecall, searchTopics } from "./memory-recall.js";
@@ -58,8 +61,6 @@ const SECTION_NAME = SECTION_PERSONA;
 
 /** Session-choice value that disables the persona for that session. */
 const CHOICE_NONE = "none";
-/** Managed memory directory under the dsh home. */
-const MEMORY_DIR = join("soul-md", "memory");
 
 const themeColor = z.string().pattern(/^#[0-9a-f]{6}$/i);
 const customTheme = z.object({
@@ -99,6 +100,12 @@ const Config = z.object({
   })).default([]),
   // ── long-term memory (plugin-managed files, no user-visible paths) ───────
   memory: z.object({
+    /**
+     * Memory root. Empty keeps `$DSH_HOME/soul-md/memory`; absolute values are
+     * used as-is and relative values resolve under `$DSH_HOME`. An invalid
+     * value stops memory access instead of falling back.
+     */
+    dir: z.string().default(""),
     /** `memory_append` / `memory_rewrite` refuse to grow a file beyond this size (bytes). */
     maxBytes: z.number().default(1024 * 1024),
     /** Also render the memory file as a `soul:memory` system-prompt section. */
@@ -265,10 +272,37 @@ function apply(ctx, config) {
     if (card) throw new Error(`Memory is disabled for persona ${JSON.stringify(card)}; enable it in the plugin settings.`);
   };
 
-  /** Managed memory directory (created on demand). */
-  const memoryDir = () => join(resolveDshHome(), MEMORY_DIR);
+  /**
+   * Managed memory directory. Empty `memory.dir` keeps the historical default;
+   * an explicit root is validated on every access so a bad value fails closed.
+   */
+  const memoryDir = () => {
+    const resolved = resolveMemoryDir(cfg().memory?.dir, resolveDshHome());
+    if (resolved.customized) ensureMemoryDirectory(resolved.dir);
+    return resolved.dir;
+  };
+
+  /** Validate write permission on an explicitly configured root before a write. */
+  const memoryWriteDir = () => {
+    const resolved = resolveMemoryDir(cfg().memory?.dir, resolveDshHome());
+    if (resolved.customized) ensureMemoryDirectory(resolved.dir, { writable: true });
+    return resolved.dir;
+  };
 
   const memoryLayout = createMemoryLayout(memoryDir, readCached);
+  const legacyMemoryLayout = createMemoryLayout(() => join(resolveDshHome(), DEFAULT_MEMORY_SUBDIR), readCached);
+
+  /** Copy memory from the historical root into an explicitly configured root, once. */
+  const importLegacyFor = (scopes) => {
+    const root = memoryDir();
+    if (root === join(resolveDshHome(), DEFAULT_MEMORY_SUBDIR)) return;
+    importLegacyMemory({
+      configuredLayout: memoryLayout,
+      legacyLayout: legacyMemoryLayout,
+      scopes,
+      logger: (message) => ctx.logger.info(message),
+    });
+  };
 
   const memoryScopes = (agent) => {
     if (cfg().memory?.scope === "global") return ["global"];
@@ -279,6 +313,8 @@ function apply(ctx, config) {
   /** Writes use only the primary scope. */
   const memoryTarget = (agent, topic = "") => {
     const [scope] = memoryScopes(agent);
+    importLegacyFor([scope]);
+    memoryWriteDir();
     return {
       ...memoryLayout.writeTarget(scope, { layered: layeredEnabled(), topic }),
       scope,
@@ -286,10 +322,14 @@ function apply(ctx, config) {
   };
 
   /** First EXISTING memory along the chain (read/inject path). */
-  const memoryReadChain = (agent, topic = "") => memoryLayout.readChain(memoryScopes(agent), {
-    layered: layeredEnabled(),
-    topic,
-  });
+  const memoryReadChain = (agent, topic = "") => {
+    const scopes = memoryScopes(agent);
+    importLegacyFor(scopes);
+    return memoryLayout.readChain(scopes, {
+      layered: layeredEnabled(),
+      topic,
+    });
+  };
 
   // Session objects own state: closed sessions are not retained or persisted.
   const recallStates = new WeakMap();
@@ -313,8 +353,10 @@ function apply(ctx, config) {
     if (state.consulted.size > 128) state.consulted.delete(state.consulted.keys().next().value);
   };
   const searchableTopics = (agent) => {
+    const scopes = memoryScopes(agent);
+    importLegacyFor(scopes);
     const seen = new Set();
-    return memoryScopes(agent).flatMap((source) => memoryLayout.listTopics(source).flatMap((topic) => {
+    return scopes.flatMap((source) => memoryLayout.listTopics(source).flatMap((topic) => {
       if (seen.has(topic.key) || !normalizeMemoryTopic(topic.key)) return [];
       seen.add(topic.key);
       return [{ ...topic, source }];
@@ -623,6 +665,9 @@ function apply(ctx, config) {
         }
       }
       const managedGlobal = memoryLayout.legacyFile("global");
+      // Bring the historical managed root over first, so the older pre-0.5
+      // `memory.md` fallback cannot claim the global slot and hide it.
+      importLegacyFor(["global"]);
       if (readCached(managedGlobal) === null) {
         const legacyMem = legacyMemoryFileOf();
         if (legacyMem) {

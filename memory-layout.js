@@ -143,8 +143,11 @@ function createMemoryLayout(root, readText) {
   const topicFile = (scope, topic) => join(topicsDir(scope), `${safeMemoryName(topic, "topic")}.md`);
 
   const listTopics = (scope) => {
+    // Resolve the root before the catch: an invalid configured root must fail
+    // closed, not look like an empty topics directory.
+    const dir = topicsDir(scope);
     try {
-      return readdirSync(topicsDir(scope), { withFileTypes: true })
+      return readdirSync(dir, { withFileTypes: true })
         .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".md"))
         .sort((a, b) => a.name.localeCompare(b.name, "en"))
         .flatMap((entry) => {
@@ -156,6 +159,20 @@ function createMemoryLayout(root, readText) {
         });
     } catch {
       return [];
+    }
+  };
+
+  /** Whether a scope owns any known memory artifact under this root. */
+  const hasScopeMemory = (scope) => {
+    if (readText(legacyFile(scope)) !== null) return true;
+    if (readText(coreFile(scope)) !== null) return true;
+    const dir = topicsDir(scope);
+    try {
+      return readdirSync(dir, { withFileTypes: true })
+        .some((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".md"));
+    } catch (error) {
+      if (error?.code === "ENOENT" || error?.code === "ENOTDIR") return false;
+      throw error;
     }
   };
 
@@ -223,7 +240,7 @@ function createMemoryLayout(root, readText) {
     return { file: coreFile(scope), legacySeed: legacyFile(scope), topic: "" };
   };
 
-  return { coreFile, legacyFile, listTopics, readChain, readLayeredScope, scopeDir, topicFile, writeTarget };
+  return { coreFile, hasScopeMemory, legacyFile, listTopics, readChain, readLayeredScope, rootDir: memoryRoot, scopeDir, topicFile, topicsDir, writeTarget };
 }
 
 export { TOPIC_INDEX_HEADING, createMemoryLayout, normalizeMemoryTopic, renderTopicIndex, retainMemoryEnds, safeMemoryName, stripTopicIndex, topicDescriptor };
