@@ -1,6 +1,6 @@
 {
     "name": "dsh-soul-md",
-    "version": "0.14.0",
+    "version": "0.15.0",
     "description": "DeepSeek Harness 的 soul.md 风格人设 + 长期记忆插件：设置页输入人设卡名称和内容即可，文件由插件自动管理；可按工作区指定人设、聊天框可给会话单独切人设；AI 可自行演化人设与记忆（soul_read/soul_update/memory_*）。",
     "type": "module",
     "main": "index.js",
@@ -48,6 +48,7 @@
         "locale",
         "index.js",
         "digest.js",
+        "memory-dir.js",
         "memory-layout.js",
         "memory-recall.js",
         "subagents.js",
@@ -101,6 +102,6 @@
         "react-test-renderer": "^18.3.1"
     },
     "scripts": {
-        "test": "node --test tests/digest.test.mjs && node --test tests/settings-scope-compat.test.mjs tests/settings-atomic-write.test.mjs tests/client-write-flow.test.mjs tests/persona-switcher.test.mjs tests/memory-layered.test.mjs tests/latest-compat.test.mjs tests/subagent-skip.test.mjs tests/section-render.test.mjs tests/inactive-context.test.mjs && node --test tests/plugin-page.test.mjs && node --test tests/locale.test.mjs tests/library-ui.test.mjs"
+        "test": "node --test tests/digest.test.mjs && node --test tests/settings-scope-compat.test.mjs tests/settings-atomic-write.test.mjs tests/client-write-flow.test.mjs tests/persona-switcher.test.mjs tests/memory-layered.test.mjs tests/memory-dir.test.mjs tests/memory-confdir.test.mjs tests/latest-compat.test.mjs tests/subagent-skip.test.mjs tests/section-render.test.mjs tests/inactive-context.test.mjs && node --test tests/plugin-page.test.mjs && node --test tests/locale.test.mjs tests/library-ui.test.mjs"
     }
 }
