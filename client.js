@@ -104,7 +104,10 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
 .sm-cover[data-cover=dune]{--sky:#c57954;--base:#5a383c;--sun:#ffe6b1;--hill:#75413e;--ridge:#ab604f;--peak:63%;--sun-x:34%;--sun-y:27%}
 .sm-cover[data-cover=bloom]{--sky:#ae5e7d;--base:#743e51;--sun:#ffe3e5;--hill:#693349;--ridge:#91556e;--peak:34%;--sun-x:58%;--sun-y:37%}
 .sm-cover::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff1 4px,transparent 5px);opacity:.6}
-.sm-cover-image{position:absolute;inset:0;z-index:3;width:100%;height:100%;object-fit:cover}
+.sm-cover-image{position:absolute;inset:0;z-index:3;width:100%;height:100%;object-fit:contain;background:#f7f4ed}
+/* Card layout: the gallery and the editor preview share one frame shape. */
+.sm-library[data-card-layout=portrait] .sm-card .sm-cover,
+.sm-library[data-card-layout=portrait] .sm-editor-rail > .sm-cover{aspect-ratio:3/4}
 .sm-cover-sun{position:absolute;left:var(--sun-x);top:var(--sun-y);width:37%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--sun);box-shadow:0 0 44px color-mix(in srgb,var(--sun) 45%,transparent)}
 .sm-cover-sun::before,.sm-cover-sun::after{content:"";position:absolute;inset:-19%;border:1px solid #fff5;border-radius:50%}
 .sm-cover-sun::after{inset:-37%;border-color:#fff3}
@@ -130,7 +133,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
 .sm-editor-field :is(input,textarea),.sm-theme-json,.sm-setting-control,.sm-settings-picker select{width:100%;min-width:0;min-height:41px;padding:9px 12px;background:var(--sm-surface);color:var(--sm-ink);border:1px solid var(--sm-line);border-radius:8px;font-size:14px;font-weight:400}
 .sm-editor-field textarea{min-height:clamp(168px,24cqi,290px);resize:vertical;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:13px;line-height:1.65}
 .sm-editor-rail{width:100%;min-width:0;max-width:825px;margin-inline:auto;padding-inline:var(--sm-main-gutter);gap:13px}
-.sm-editor-rail > .sm-cover{max-width:260px;border-radius:9px;aspect-ratio:1.55}
+.sm-editor-rail > .sm-cover{max-width:260px;border-radius:9px;aspect-ratio:1.36}
 .sm-editor-covers{margin:0;padding:0;border:0;min-inline-size:0}
 .sm-editor-swatches{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));max-width:260px;gap:6px;margin-block-end:8px}
 .sm-editor-swatch{width:100%;aspect-ratio:1;display:grid;place-items:center;padding:0;border:0;border-radius:5px;overflow:hidden;background:var(--sm-fill);color:var(--sm-ink)}
@@ -338,7 +341,12 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
     }
     var zh = {
       librarySettingsAppearance: "外观",
-      librarySettingsAppearanceHint: "主题和自定义配色",
+      librarySettingsAppearanceHint: "角色卡版式、主题和自定义配色",
+      cardLayout: "角色卡版式",
+      cardLayoutChoice: "框型",
+      cardLayoutHint: "只改卡片框型（横版 1.36:1，竖版 3:4），已上传的封面不会被重新裁切，新上传的图片会完整保留。",
+      cardLayoutLandscape: "横版",
+      cardLayoutPortrait: "竖版",
       themeTitle: "主题",
       themeChoice: "配色方案",
       themeScope: "应用于角色卡库及 Soul MD 设置。",
@@ -407,7 +415,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
       libraryCoverAuto: "自动",
       libraryCoverCustom: "自定义封面",
       libraryCoverUpload: "选择图片",
-      libraryCoverUploadHint: "PNG、JPEG 或 WebP，最大 8 MB。图片会居中裁剪。",
+      libraryCoverUploadHint: "PNG、JPEG 或 WebP，最大 8 MB。图片按原始比例完整保留，按长边缩到 512 像素，不再裁剪。",
       libraryCoverProcessing: "正在处理封面…",
       libraryCoverInvalid: "请选择 8 MB 以内的 PNG、JPEG 或 WebP 图片。",
       libraryCoverFailed: "无法处理这张封面，请换一张图片。",
@@ -491,7 +499,12 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
     };
     var en = {
       librarySettingsAppearance: "Appearance",
-      librarySettingsAppearanceHint: "Theme and custom palettes",
+      librarySettingsAppearanceHint: "Card layout, theme and custom palettes",
+      cardLayout: "Character card layout",
+      cardLayoutChoice: "Frame",
+      cardLayoutHint: "Only the card frame changes (landscape 1.36:1, portrait 3:4). Existing covers are not re-cropped; new uploads keep the whole image.",
+      cardLayoutLandscape: "Landscape",
+      cardLayoutPortrait: "Portrait",
       themeTitle: "Theme",
       themeChoice: "Color scheme",
       themeScope: "Applies to the Character Library and Soul MD settings.",
@@ -560,7 +573,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
       libraryCoverAuto: "Automatic",
       libraryCoverCustom: "Custom cover",
       libraryCoverUpload: "Choose image",
-      libraryCoverUploadHint: "PNG, JPEG or WebP, up to 8 MB. The image is cropped to the center.",
+      libraryCoverUploadHint: "PNG, JPEG or WebP, up to 8 MB. The whole image is kept at its original aspect ratio, scaled to a 512 px long edge, and is no longer cropped.",
       libraryCoverProcessing: "Preparing cover…",
       libraryCoverInvalid: "Choose a PNG, JPEG or WebP image up to 8 MB.",
       libraryCoverFailed: "Could not prepare this cover. Try another image.",
@@ -765,16 +778,15 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
       try {
         var canvas = document.createElement("canvas");
         var drawing = canvas.getContext("2d", { alpha: false });
-        var ratio = 512 / 452;
-        var cropWidth = Math.min(bitmap.width, bitmap.height * ratio);
-        var cropHeight = cropWidth / ratio;
-        for (var width of [512, 384]) {
-          canvas.width = width;
-          canvas.height = Math.round(width / ratio);
+        // Keep the whole image: scale the long edge down to the cap and never crop,
+        // so portrait and landscape uploads both survive to the card frame.
+        for (var longEdge of [512, 384]) {
+          var scale = Math.min(1, longEdge / Math.max(bitmap.width, bitmap.height));
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
           drawing.fillStyle = "#f7f4ed";
           drawing.fillRect(0, 0, canvas.width, canvas.height);
-          drawing.drawImage(bitmap, (bitmap.width - cropWidth) / 2, (bitmap.height - cropHeight) / 2,
-            cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+          drawing.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
           for (var quality of [0.84, 0.62]) {
             var encoded = canvas.toDataURL("image/webp", quality);
             if (!encoded.startsWith("data:image/webp")) encoded = canvas.toDataURL("image/jpeg", quality);
@@ -886,6 +898,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
 
       var value = snapshot.value;
       var appearance = readAppearance(value.appearance);
+      var cardLayout = value.cardLayout === "portrait" ? "portrait" : "landscape";
       var cards = value.cards && typeof value.cards === "object" ? value.cards : {};
       var cardNames = Object.keys(cards).sort();
       var active = typeof value.active === "string" ? value.active : "";
@@ -1293,6 +1306,14 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
         var example = themeExample();
         var prompt = t("themeAgentPrompt", { example: example });
         return [
+          settingGroup(t("cardLayout"), t("cardLayoutHint"),
+            settingRow("cardLayout", t("cardLayoutChoice"), null,
+              h("select", { className: "sm-setting-control", value: cardLayout, disabled: busy,
+                onChange: function (event) {
+                  runWrite([{ op: "set", path: ["cardLayout"], value: event.target.value }]);
+                } },
+                h("option", { value: "landscape" }, t("cardLayoutLandscape")),
+                h("option", { value: "portrait" }, t("cardLayoutPortrait"))))),
           settingGroup(t("themeTitle"), t("themeScope"),
             settingRow("theme", t("themeChoice"), null,
               h("select", { className: "sm-setting-control", value: appearance.selection,
@@ -1392,7 +1413,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
       }
 
       return h("section", { className: "sm-library " + (props.panel ? "is-panel" : "is-embedded"), "aria-label": t("libraryTitle"),
-        "data-theme": appearance.selected?.base || appearance.selection, style: themeProperties(appearance.selected) },
+        "data-card-layout": cardLayout, "data-theme": appearance.selected?.base || appearance.selection, style: themeProperties(appearance.selected) },
         h("div", { className: "sm-library-inner" },
           h("header", { className: "sm-library-head sm-main-column" },
             h("div", { className: "sm-page-tools" },
