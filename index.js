@@ -80,6 +80,11 @@ const Config = z.object({
   cards: z.dict(z.string(), z.string()).default({}),
   /** Optional cover preset IDs or compact image data URLs, indexed by card name. */
   cardCovers: z.dict(z.string(), z.string()).default({}),
+  /**
+   * 角色卡封面版式：landscape 为横版（默认，老设置升级后画面不变），
+   * portrait 为竖版 3:4。只改卡片框型，不改已保存的封面图。
+   */
+  cardLayout: z.union([z.const("landscape"), z.const("portrait")]).default("landscape"),
   /** Default card name (used when the session has no explicit choice). */
   active: z.string().default(""),
   /** Per-session choice: sessionId -> card name, "none", or "" (follow default). */
