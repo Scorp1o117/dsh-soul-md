@@ -104,7 +104,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
 .sm-cover[data-cover=dune]{--sky:#c57954;--base:#5a383c;--sun:#ffe6b1;--hill:#75413e;--ridge:#ab604f;--peak:63%;--sun-x:34%;--sun-y:27%}
 .sm-cover[data-cover=bloom]{--sky:#ae5e7d;--base:#743e51;--sun:#ffe3e5;--hill:#693349;--ridge:#91556e;--peak:34%;--sun-x:58%;--sun-y:37%}
 .sm-cover::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff1 4px,transparent 5px);opacity:.6}
-.sm-cover-image{position:absolute;inset:0;z-index:3;width:100%;height:100%;object-fit:contain;background:#f7f4ed}
+.sm-cover-image{position:absolute;inset:0;z-index:3;width:100%;height:100%;object-fit:contain;background:var(--sm-paper,#f7f4ed)}
 /* Card layout: the gallery and the editor preview share one frame shape. */
 .sm-library[data-card-layout=portrait] .sm-card .sm-cover,
 .sm-library[data-card-layout=portrait] .sm-editor-rail > .sm-cover{aspect-ratio:3/4}

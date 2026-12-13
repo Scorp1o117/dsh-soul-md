@@ -25,7 +25,7 @@ test("prepareCover keeps the whole image instead of center-cropping", () => {
 });
 
 test("displayed covers letterbox with the paper tone instead of cropping", () => {
-  assert.match(source, /\.sm-cover-image\{position:absolute;inset:0;z-index:3;width:100%;height:100%;object-fit:contain;background:#f7f4ed\}/);
+  assert.match(source, /\.sm-cover-image\{position:absolute;inset:0;z-index:3;width:100%;height:100%;object-fit:contain;background:var\(--sm-paper,#f7f4ed\)\}/);
 });
 
 test("gallery and editor share the frame ratio per layout", () => {
