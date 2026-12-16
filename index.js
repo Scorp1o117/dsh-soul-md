@@ -12,7 +12,10 @@
  *
  * Resolution per prompt assembly:
  *   persona: session choice (chat switcher) > workspace mapping > active default card > none
- *   memory:  card memory (<card>.md) > global memory (global.md)
+ *   memory (default persona scope): requires a resolved card; unresolved personas
+ *     reject every memory read/write instead of falling back to global memory.
+ *     Explicit memory.scope = "global" uses shared global memory only.
+ *   Resolved-card reads: card memory first, then the documented global fallback.
  *
  * Workspace personas: the settings page assigns a card per workspace
  * (host-published `workspaceList` from the durable workspace registry); the
@@ -32,16 +35,16 @@
  * validating; on first run the plugin imports the old `path` card and the
  * old memory file into the managed store.
  */
-import { readFileSync, statSync, watch } from "node:fs";
+import { mkdirSync, readFileSync, statSync, watch, writeFileSync } from "node:fs";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { isAbsolute, join, dirname } from "node:path";
 import z from "@deepseek-ai/schemastery";
 import { resolveDshHome } from "@deepseek-ai/dsh-home-paths";
 import { defineTool } from "@deepseek-ai/dsh-tools";
-import { createMemoryLayout, normalizeMemoryTopic, retainMemoryEnds, stripTopicIndex } from "./memory-layout.js";
+import { createMemoryLayout, normalizeMemoryTopic, retainMemoryEnds, safeMemoryName, stripTopicIndex } from "./memory-layout.js";
 import { DEFAULT_MEMORY_SUBDIR, ensureMemoryDirectory, importLegacyMemory, resolveMemoryDir } from "./memory-dir.js";
 import { DIGEST, DIGEST_INSTRUCTIONS, parseDigestOutput, renderDigestTranscript } from "./digest.js";
-import { skipsSubagentSections } from "./subagents.js";
+import { isDelegatedChild, skipsSubagentSections } from "./subagents.js";
 import { boundedInteger, renderRecall, searchTopics } from "./memory-recall.js";
 
 /** Cordis plugin name. */
@@ -61,6 +64,51 @@ const SECTION_NAME = SECTION_PERSONA;
 
 /** Session-choice value that disables the persona for that session. */
 const CHOICE_NONE = "none";
+
+/** Stable error code for unresolved/refused memory scope resolution. */
+const MEMORY_SCOPE_CODE = "SOUL_MD_MEMORY_SCOPE";
+/** Stable error code for a card whose memory is disabled. */
+const MEMORY_DISABLED_CODE = "SOUL_MD_MEMORY_DISABLED";
+
+/**
+ * A memory access refusal caused by persona/scope resolution. Errors carry a
+ * stable `reason` so callers and the UI can distinguish none, stale bindings,
+ * real conflicts, workspace path mismatches, subagent unbinding and unbound
+ * sessions without parsing prose.
+ */
+class MemoryScopeError extends Error {
+  constructor(reason, message, details = {}) {
+    super(message);
+    this.name = "MemoryScopeError";
+    this.code = MEMORY_SCOPE_CODE;
+    this.reason = reason;
+    this.setting = "memory.scope";
+    if (details.source !== undefined) this.source = details.source;
+    if (details.card !== undefined) this.card = details.card;
+    if (details.cards !== undefined) this.cards = [...details.cards];
+    if (details.configuredPath !== undefined) this.configuredPath = details.configuredPath;
+    if (details.workspacePath !== undefined) this.workspacePath = details.workspacePath;
+  }
+}
+
+/** Memory is disabled for a resolved card or one of its delegated ancestors. */
+class MemoryDisabledError extends Error {
+  constructor(card) {
+    super(`Memory is disabled for persona ${JSON.stringify(card)}; enable it in the plugin settings.`);
+    this.name = "MemoryDisabledError";
+    this.code = MEMORY_DISABLED_CODE;
+    this.reason = "disabled";
+    this.setting = "memory.disabledCards";
+    this.card = card;
+  }
+}
+
+/** Card names share the memory path namespace; `global` is the shared scope. */
+const isReservedGlobalCardName = (name) => {
+  const value = String(name ?? "").trim();
+  if (!value) return false;
+  return value.toLowerCase() === "global" || safeMemoryName(value).toLowerCase() === "global";
+};
 
 const themeColor = z.string().pattern(/^#[0-9a-f]{6}$/i);
 const customTheme = z.object({
@@ -117,7 +165,11 @@ const Config = z.object({
     inject: z.boolean().default(true),
     /** Persona cards that cannot inject or use long-term memory. */
     disabledCards: z.array(z.string()).default([]),
-    /** Use the active persona's memory, or only the shared global files. */
+    /**
+     * Default "persona" requires a resolved persona card and fails closed when
+     * unresolved (including no-card sessions). Explicit "global" opts into the
+     * shared global memory files without persona resolution.
+     */
     scope: z.union([z.const("persona"), z.const("global")]).default("persona"),
     /** Progressive disclosure: core.md is injected; topics/*.md become an index. */
     layered: z.boolean().default(true),
@@ -215,40 +267,123 @@ function apply(ctx, config) {
     }
   };
 
-  /** The persona card ACTIVE for one agent: session choice > workspace mapping > default card > none. */
-  const cardNameOf = (agent) => {
-    const c = cfg();
+  const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+  const cardsOf = (c) => (c?.cards && typeof c.cards === "object" ? c.cards : {});
+  const cardExists = (c, name) => typeof name === "string" && name.length > 0 && hasOwn(cardsOf(c), name);
+
+  const normalizeWorkspaceKey = (value) => {
+    let path = String(value ?? "").trim().replace(/\\/g, "/").replace(/\/+/g, "/");
+    if (path.length > 1) path = path.replace(/\/+$/, "");
+    return path.toLowerCase();
+  };
+
+  /** Resolve a workspace choice, keeping canonical path mismatches and duplicate conflicts distinct. */
+  const resolveWorkspaceBinding = (c, cwd) => {
+    const workspaces = c?.workspaces && typeof c.workspaces === "object" ? c.workspaces : {};
+    const entries = Object.entries(workspaces).filter(([, value]) => typeof value === "string" && value !== "");
+    const lowerCwd = String(cwd).toLowerCase();
+    let canonical = wsPathIndex.get(lowerCwd);
+    if (!canonical && Array.isArray(c?.workspaceList)) {
+      const hit = c.workspaceList.find((entry) => typeof entry?.path === "string" && entry.path.toLowerCase() === lowerCwd);
+      if (hit) canonical = hit.path;
+    }
+    const exactKey = canonical ?? cwd;
+    const cwdNorm = normalizeWorkspaceKey(cwd);
+    const canonicalNorm = canonical ? normalizeWorkspaceKey(canonical) : null;
+    const matches = entries.filter(([key]) => {
+      const norm = normalizeWorkspaceKey(key);
+      return norm === cwdNorm || (canonicalNorm !== null && norm === canonicalNorm);
+    });
+    const exact = entries.find(([key]) => key === exactKey);
+    if (exact) {
+      const disagreeing = matches.filter(([key, value]) => key !== exactKey && value !== exact[1]);
+      if (disagreeing.length) {
+        return {
+          kind: "conflict",
+          source: "workspace",
+          cards: [exact[1], ...new Set(disagreeing.map(([, value]) => value))],
+          workspacePath: canonical ?? cwd,
+        };
+      }
+      return { kind: "value", value: exact[1] };
+    }
+    if (!matches.length) return { kind: "no_match" };
+    const values = [...new Set(matches.map(([, value]) => value))];
+    if (values.length > 1) {
+      return { kind: "conflict", source: "workspace", cards: values, workspacePath: canonical ?? cwd };
+    }
+    return {
+      kind: "path_mismatch",
+      source: "workspace",
+      configuredPath: matches[0][0],
+      workspacePath: canonical ?? cwd,
+      value: matches[0][1],
+    };
+  };
+
+  /** Persona binding resolution shared by tools, sections, recall, search and digest. */
+  const resolvePersonaBinding = (agent, c) => {
     const sid = sessionIdOf(agent);
-    if (sid) {
-      const choice = c.sessions?.[sid];
-      if (choice === CHOICE_NONE) return null;
-      if (typeof choice === "string" && choice && c.cards?.[choice] !== void 0) return choice;
+    const sessions = c?.sessions && typeof c.sessions === "object" ? c.sessions : {};
+    if (sid && hasOwn(sessions, sid)) {
+      const choice = sessions[sid];
+      if (choice === CHOICE_NONE) return { status: "unresolved", reason: "none", source: "session" };
+      if (typeof choice === "string" && choice.length > 0) {
+        if (cardExists(c, choice)) return { status: "resolved", card: choice, source: "session" };
+        return { status: "unresolved", reason: "stale_card", source: "session", card: choice };
+      }
     }
     const cwd = workspaceDirOf(agent);
     if (cwd) {
-      const key = wsPathIndex.get(String(cwd).toLowerCase()) ?? cwd;
-      const choice = c.workspaces?.[key];
-      if (choice === CHOICE_NONE) return null;
-      if (typeof choice === "string" && choice && c.cards?.[choice] !== void 0) return choice;
+      const workspace = resolveWorkspaceBinding(c, cwd);
+      if (workspace.kind === "conflict") {
+        return {
+          status: "unresolved", reason: "conflict", source: "workspace",
+          cards: workspace.cards, workspacePath: workspace.workspacePath,
+        };
+      }
+      if (workspace.kind === "path_mismatch") {
+        return {
+          status: "unresolved", reason: "workspace_path_mismatch", source: "workspace",
+          configuredPath: workspace.configuredPath, workspacePath: workspace.workspacePath, card: workspace.value,
+        };
+      }
+      if (workspace.kind === "value") {
+        const choice = workspace.value;
+        if (choice === CHOICE_NONE) return { status: "unresolved", reason: "none", source: "workspace" };
+        if (cardExists(c, choice)) return { status: "resolved", card: choice, source: "workspace" };
+        return { status: "unresolved", reason: "stale_card", source: "workspace", card: choice };
+      }
     }
-    return c.active && c.cards?.[c.active] !== void 0 ? c.active : null;
+    const active = typeof c?.active === "string" ? c.active : "";
+    if (active === CHOICE_NONE) return { status: "unresolved", reason: "none", source: "active" };
+    if (active) {
+      if (cardExists(c, active)) return { status: "resolved", card: active, source: "active" };
+      return { status: "unresolved", reason: "stale_card", source: "active", card: active };
+    }
+    return {
+      status: "unresolved",
+      reason: isDelegatedChild(agent) ? "subagent_unbound" : "unbound",
+      source: "default",
+    };
   };
 
   const resolveCard = (agent) => {
-    const cardName = cardNameOf(agent);
-    if (!cardName) return { name: null, text: null };
-    return { name: cardName, text: cfg().cards[cardName] ?? null };
+    const c = cfg();
+    const binding = resolvePersonaBinding(agent, c);
+    if (binding.status !== "resolved") return { name: null, text: null };
+    return { name: binding.card, text: cardsOf(c)[binding.card] ?? null };
   };
 
   /** Return the disabled card for this agent or its delegated ancestry, if any. */
-  const disabledMemoryCard = (agent) => {
-    const disabled = cfg().memory?.disabledCards;
+  const disabledMemoryCard = (agent, c = cfg()) => {
+    const disabled = c?.memory?.disabledCards;
     if (!Array.isArray(disabled) || disabled.length === 0) return null;
     const seen = new Set();
     let current = agent;
     while (true) {
-      const card = cardNameOf(current);
-      if (card && disabled.includes(card)) return card;
+      const binding = resolvePersonaBinding(current, c);
+      if (binding.status === "resolved" && disabled.includes(binding.card)) return binding.card;
       let header;
       try { header = current?.session?.header; } catch { return null; }
       const parentId = header?.origin === "subagent" ? header.parentSession : undefined;
@@ -265,75 +400,181 @@ function apply(ctx, config) {
       if (parent) {
         current = parent;
       } else {
-        // Subagents inherit cwd from their parent. This also resolves an
-        // explicit parent-session card if the parent is no longer live.
+        // Subagents inherit cwd from their parent. This resolves an explicit
+        // parent-session card for disabled-memory ancestor protection only;
+        // card resolution itself never inherits the parent's write scope.
         current = { session: { id: parentId, header: { cwd: header.cwd } } };
       }
     }
   };
 
-  const requireMemoryEnabled = (agent) => {
-    const card = disabledMemoryCard(agent);
-    if (card) throw new Error(`Memory is disabled for persona ${JSON.stringify(card)}; enable it in the plugin settings.`);
-  };
-
-  /**
-   * Managed memory directory. Empty `memory.dir` keeps the historical default;
-   * an explicit root is validated on every access so a bad value fails closed.
-   */
-  const memoryDir = () => {
-    const resolved = resolveMemoryDir(cfg().memory?.dir, resolveDshHome());
-    if (resolved.customized) ensureMemoryDirectory(resolved.dir);
-    return resolved.dir;
-  };
-
-  /** Validate write permission on an explicitly configured root before a write. */
-  const memoryWriteDir = () => {
-    const resolved = resolveMemoryDir(cfg().memory?.dir, resolveDshHome());
-    if (resolved.customized) ensureMemoryDirectory(resolved.dir, { writable: true });
-    return resolved.dir;
-  };
-
-  const memoryLayout = createMemoryLayout(memoryDir, readCached);
-  const legacyMemoryLayout = createMemoryLayout(() => join(resolveDshHome(), DEFAULT_MEMORY_SUBDIR), readCached);
-
-  /** Copy memory from the historical root into an explicitly configured root, once. */
-  const importLegacyFor = (scopes) => {
-    const root = memoryDir();
-    if (root === join(resolveDshHome(), DEFAULT_MEMORY_SUBDIR)) return;
-    importLegacyMemory({
-      configuredLayout: memoryLayout,
-      legacyLayout: legacyMemoryLayout,
-      scopes,
-      logger: (message) => ctx.logger.info(message),
+  const scopeErrorFromBinding = (binding) => {
+    const reason = binding.reason;
+    let message;
+    if (reason === "none") {
+      message = `soul-md: memory access rejected (reason "none"): persona is explicitly disabled for this ${binding.source} choice ("none"). Choose a persona card or explicitly set memory.scope to "global" in the plugin settings to use shared memory. No memory was read or written.`;
+    } else if (reason === "stale_card") {
+      message = `soul-md: memory access rejected (reason "stale_card"): the ${binding.source} binding references missing card ${JSON.stringify(binding.card)}. Restore the card, choose another persona, or explicitly set memory.scope to "global" in the plugin settings. No memory was read or written.`;
+    } else if (reason === "conflict") {
+      message = `soul-md: memory access rejected (reason "conflict"): conflicting workspace bindings for ${JSON.stringify(binding.workspacePath ?? "")} disagree (${(binding.cards ?? []).map((card) => JSON.stringify(card)).join(", ")}). Resolve the duplicate workspace entries or explicitly set memory.scope to "global". No memory was read or written.`;
+    } else if (reason === "workspace_path_mismatch") {
+      message = `soul-md: memory access rejected (reason "workspace_path_mismatch"): workspace binding ${JSON.stringify(binding.configuredPath)} does not match the session workspace path ${JSON.stringify(binding.workspacePath)}. Reassign the workspace persona or explicitly set memory.scope to "global". No memory was read or written.`;
+    } else if (reason === "subagent_unbound") {
+      message = `soul-md: memory access rejected (reason "subagent_unbound"): this delegated subagent has no persona binding of its own and does not inherit its parent's memory scope. Bind it through a workspace or default card, or explicitly set memory.scope to "global" in the plugin settings. No memory was read or written.`;
+    } else if (reason === "unbound") {
+      message = `soul-md: memory access rejected (reason "unbound"): no persona card is bound for this session and memory.scope is not explicitly "global". Choose a persona card or explicitly set memory.scope to "global" in the plugin settings to use shared memory. No memory was read or written.`;
+    } else {
+      message = `soul-md: memory access rejected (reason ${JSON.stringify(reason)}): persona could not be resolved. No memory was read or written.`;
+    }
+    return new MemoryScopeError(reason, message, {
+      source: binding.source,
+      card: binding.card,
+      cards: binding.cards,
+      configuredPath: binding.configuredPath,
+      workspacePath: binding.workspacePath,
     });
   };
 
-  const memoryScopes = (agent) => {
-    if (cfg().memory?.scope === "global") return ["global"];
-    const cardName = cardNameOf(agent);
-    return cardName ? [cardName, "global"] : ["global"];
-  };
-
-  /** Writes use only the primary scope. */
-  const memoryTarget = (agent, topic = "") => {
-    const [scope] = memoryScopes(agent);
-    importLegacyFor([scope]);
-    memoryWriteDir();
+  /** Resolve memory access and permission for one agent/config snapshot. Pure; no filesystem access. */
+  const memoryAccess = (agent, c) => {
+    const disabled = disabledMemoryCard(agent, c);
+    if (disabled) throw new MemoryDisabledError(disabled);
+    const binding = resolvePersonaBinding(agent, c);
+    if (c?.memory?.scope === "global") {
+      return {
+        scope: "global",
+        scopes: ["global"],
+        explicitGlobal: true,
+        source: "global_setting",
+        card: binding.status === "resolved" ? binding.card : null,
+        binding,
+      };
+    }
+    if (binding.status !== "resolved") throw scopeErrorFromBinding(binding);
+    if (isReservedGlobalCardName(binding.card)) {
+      throw new MemoryScopeError(
+        "reserved_global",
+        `soul-md: memory access rejected (reason "reserved_global"): persona card ${JSON.stringify(binding.card)} conflicts with the reserved shared global memory scope. Rename the card or explicitly set memory.scope to "global" in the plugin settings to use shared memory. No memory was read or written.`,
+        { source: binding.source, card: binding.card },
+      );
+    }
     return {
-      ...memoryLayout.writeTarget(scope, { layered: layeredEnabled(), topic }),
-      scope,
+      scope: binding.card,
+      scopes: [binding.card, "global"],
+      explicitGlobal: false,
+      source: binding.source,
+      card: binding.card,
+      binding,
     };
   };
 
+  const tryMemoryAccess = (agent, c) => {
+    try {
+      return memoryAccess(agent, c);
+    } catch (error) {
+      if (error instanceof MemoryScopeError || error instanceof MemoryDisabledError) return null;
+      throw error;
+    }
+  };
+
+  const legacyMemoryLayout = createMemoryLayout(() => join(resolveDshHome(), DEFAULT_MEMORY_SUBDIR), readCached);
+
+  const contextWithAccess = (agent, c, access) => {
+    const dirInfo = resolveMemoryDir(c?.memory?.dir, resolveDshHome());
+    const dir = dirInfo.dir;
+    return {
+      agent,
+      config: c,
+      access,
+      scope: access.scope,
+      scopes: access.scopes,
+      layered: layeredEnabled(c),
+      maxBytes: c?.memory?.maxBytes ?? 1024 * 1024,
+      dir,
+      customized: dirInfo.customized,
+      layout: createMemoryLayout(() => dir, readCached),
+    };
+  };
+
+  const createMemoryContext = (agent, c = cfg()) => contextWithAccess(agent, c, memoryAccess(agent, c));
+
+  const tryMemoryContext = (agent, c = cfg()) => {
+    const access = tryMemoryAccess(agent, c);
+    return access ? contextWithAccess(agent, c, access) : null;
+  };
+
+  let legacyPathMemoryChecked = false;
+  /** Import the pre-0.5 `memory.path` file once, only after a memory access is allowed. */
+  const ensureLegacyPathMemoryImported = (memoryContext) => {
+    if (legacyPathMemoryChecked) return;
+    legacyPathMemoryChecked = true;
+    const legacyMem = legacyMemoryFileOf();
+    if (!legacyMem) return;
+    try {
+      const managedGlobal = memoryContext.layout.legacyFile("global");
+      if (readCached(managedGlobal) !== null) return;
+      const text = readFileSync(legacyMem, "utf8");
+      if (!text.length) return;
+      mkdirSync(dirname(managedGlobal), { recursive: true });
+      writeFileSync(managedGlobal, text, "utf8");
+      fileCache.delete(managedGlobal);
+      ctx.logger.info("[soul-md] imported legacy memory file into the managed store");
+    } catch {
+      /* legacy memory missing — nothing to import */
+    }
+  };
+
+  /** Validate/create the configured root and run copy-once legacy imports for an allowed access. */
+  const prepareMemoryContext = (memoryContext, scopes = memoryContext.scopes, { writable = false } = {}) => {
+    if (memoryContext.customized) ensureMemoryDirectory(memoryContext.dir, { writable });
+    const defaultDir = join(resolveDshHome(), DEFAULT_MEMORY_SUBDIR);
+    if (memoryContext.dir !== defaultDir) {
+      importLegacyMemory({
+        configuredLayout: memoryContext.layout,
+        legacyLayout: legacyMemoryLayout,
+        scopes,
+        logger: (message) => ctx.logger.info(message),
+      });
+    }
+    ensureLegacyPathMemoryImported(memoryContext);
+  };
+
   /** First EXISTING memory along the chain (read/inject path). */
-  const memoryReadChain = (agent, topic = "") => {
-    const scopes = memoryScopes(agent);
-    importLegacyFor(scopes);
-    return memoryLayout.readChain(scopes, {
-      layered: layeredEnabled(),
+  const memoryReadChainFor = (memoryContext, topic = "") => {
+    prepareMemoryContext(memoryContext, memoryContext.scopes, { writable: false });
+    return memoryContext.layout.readChain(memoryContext.scopes, {
+      layered: memoryContext.layered,
       topic,
     });
+  };
+
+  const searchableTopicsFor = (memoryContext) => {
+    prepareMemoryContext(memoryContext, memoryContext.scopes, { writable: false });
+    const seen = new Set();
+    return memoryContext.scopes.flatMap((source) => memoryContext.layout.listTopics(source).flatMap((topic) => {
+      if (seen.has(topic.key) || !normalizeMemoryTopic(topic.key)) return [];
+      seen.add(topic.key);
+      return [{ ...topic, source }];
+    }));
+  };
+
+  /** Refuse an in-flight write when settings moved to another target or became unresolved. */
+  const assertMemoryContextUnchanged = (agent, expected) => {
+    const current = createMemoryContext(agent);
+    const same = current.scope === expected.scope
+      && current.scopes.length === expected.scopes.length
+      && current.scopes.every((value, index) => value === expected.scopes[index])
+      && current.dir === expected.dir
+      && current.layered === expected.layered
+      && current.maxBytes === expected.maxBytes
+      && current.access.explicitGlobal === expected.access.explicitGlobal;
+    if (!same) {
+      throw new MemoryScopeError(
+        "scope_changed",
+        'soul-md: memory access rejected (reason "scope_changed"): the active memory scope, directory, or configuration changed while the operation was in progress; nothing was written. No memory was read or written. Retry with the current settings.',
+        { source: current.access.source, card: current.access.card },
+      );
+    }
   };
 
   // Session objects own state: closed sessions are not retained or persisted.
@@ -357,16 +598,7 @@ function apply(ctx, config) {
     state.consulted.set(key, { source, key: topic });
     if (state.consulted.size > 128) state.consulted.delete(state.consulted.keys().next().value);
   };
-  const searchableTopics = (agent) => {
-    const scopes = memoryScopes(agent);
-    importLegacyFor(scopes);
-    const seen = new Set();
-    return scopes.flatMap((source) => memoryLayout.listTopics(source).flatMap((topic) => {
-      if (seen.has(topic.key) || !normalizeMemoryTopic(topic.key)) return [];
-      seen.add(topic.key);
-      return [{ ...topic, source }];
-    }));
-  };
+
   // DSH assembles the prompt BEFORE agent/pre-step. Inbox claim is the
   // synchronous hook before that assembly, so recall belongs to this message,
   // not to the following step or turn.
@@ -408,10 +640,9 @@ function apply(ctx, config) {
     return resolveCard(assembly?.agent).text ?? "";
   };
 
-  /** Core text and the rendered topic index for one assembly. */
-  const memoryParts = (assembly) => {
-    const c = cfg();
-    const { text, index: fullIndex } = memoryReadChain(assembly?.agent);
+  /** Core text and the rendered topic index for one resolved memory context. */
+  const memoryParts = (c, memoryContext) => {
+    const { text, index: fullIndex } = memoryReadChainFor(memoryContext);
     const index = layeredEnabled(c) && recallMode(c) === "keyword" && c.memory?.indexMode === "recall"
       ? "Use memory_search(query) to find topic keys and summaries; memory_read(topic) retrieves full text."
       : fullIndex;
@@ -419,29 +650,23 @@ function apply(ctx, config) {
   };
 
   /** The shared budget covers index and recall, plus core when it has no separate budget. */
-  const memoryBudget = (agent) => {
-    const c = cfg();
+  const memoryBudget = (c, memoryContext) => {
     const totalCap = boundedInteger(c.memory?.injectMaxChars, 8000, Number.MAX_SAFE_INTEGER);
     // Keep a stable share of the budget for changing recall when topics exist.
     // Reserving it even on turns without a match keeps the system prefix fixed.
     const hasRecall = layeredEnabled(c) && (recallMode(c) === "keyword" || recoveryEnabled(c))
       && boundedInteger(c.memory?.recallMaxTopics, 5, 20) > 0
-      && searchableTopics(agent).length > 0;
+      && searchableTopicsFor(memoryContext).length > 0;
     const reserved = hasRecall ? Math.min(
       boundedInteger(c.memory?.recallMaxChars, 1600, 8000), Math.floor(totalCap / 4),
     ) : 0;
     return { totalCap, reserved, cap: totalCap - reserved };
   };
 
-  /** Render the memory section for one assembly. */
-  const renderMemory = (assembly) => {
-    const c = cfg();
-    if (!c.memory?.inject) return "";
-    if (disabledMemoryCard(assembly?.agent)) return "";
-    if (skipsSubagentSections(c, assembly?.agent)) return "";
-    const { text, index } = memoryParts(assembly);
+  const renderMemoryContent = (c, memoryContext) => {
+    const { text, index } = memoryParts(c, memoryContext);
     if (!text && !index) return "";
-    const { cap } = memoryBudget(assembly?.agent);
+    const { cap } = memoryBudget(c, memoryContext);
     if (separateCore(c)) {
       const coreCap = boundedInteger(c.memory?.coreInjectMaxChars, 8000, Number.MAX_SAFE_INTEGER);
       const core = retainMemoryEnds(text, coreCap);
@@ -468,13 +693,24 @@ function apply(ctx, config) {
       + "\n\n> core 部分内容未注入，请用 memory_read 读取全文 / part of core omitted; use memory_read for the full text.";
   };
 
+  /** Render the memory section for one assembly. */
+  const renderMemory = (assembly) => {
+    const c = cfg();
+    if (!c.memory?.inject) return "";
+    if (skipsSubagentSections(c, assembly?.agent)) return "";
+    const memoryContext = tryMemoryContext(assembly?.agent, c);
+    if (!memoryContext) return "";
+    return renderMemoryContent(c, memoryContext);
+  };
+
   const renderMemoryRecall = (assembly) => {
     const c = cfg();
-    if (!c.memory?.inject || !layeredEnabled(c) || disabledMemoryCard(assembly?.agent)
-      || skipsSubagentSections(c, assembly?.agent)) return "";
+    if (!c.memory?.inject || !layeredEnabled(c) || skipsSubagentSections(c, assembly?.agent)) return "";
+    const memoryContext = tryMemoryContext(assembly?.agent, c);
+    if (!memoryContext) return "";
     const state = stateOf(assembly?.agent);
     if (!state) return "";
-    const topics = searchableTopics(assembly.agent);
+    const topics = searchableTopicsFor(memoryContext);
     const limit = boundedInteger(c.memory.recallMaxTopics, 5, 20);
     const recovered = recoveryEnabled(c) && limit ? state.recovery.flatMap((entry) => {
       const topic = topics.find((topic) => topic.key === entry.key && topic.source === entry.source);
@@ -483,8 +719,10 @@ function apply(ctx, config) {
     const recoveredKeys = new Set(recovered.map((topic) => topic.key));
     const recalled = recallMode(c) === "keyword" && state.count >= 2
       ? searchTopics(topics, state.query, readCached, limit).filter((topic) => !recoveredKeys.has(topic.key)) : [];
-    const { totalCap, cap } = memoryBudget(assembly?.agent);
-    const billed = separateCore(c) ? Math.min(memoryParts(assembly).index.length, cap) : renderMemory(assembly).length;
+    const { totalCap, cap } = memoryBudget(c, memoryContext);
+    const billed = separateCore(c)
+      ? Math.min(memoryParts(c, memoryContext).index.length, cap)
+      : renderMemoryContent(c, memoryContext).length;
     const remaining = Math.max(0, totalCap - billed - 2);
     return renderRecall([
       { heading: "压缩后曾查阅的主题 / Topics consulted before compaction (use memory_read):", topics: recovered },
@@ -624,9 +862,10 @@ function apply(ctx, config) {
 
   // ── one-time migration from the legacy file-based layout ──────────────────
   // When no cards exist yet and the legacy `path` card file is readable,
-  // import it as the "默认" card (and set it active); migrate the legacy
-  // memory file into the managed store as well. Runs from onChange: the
-  // settings inject callback fires it once the settings service is live (a
+  // import it as the "默认" card (and set it active). Memory migration is
+  // deferred until a memory access is allowed, so a rejected/unresolved memory
+  // scope never creates directories or copies legacy data. Runs from onChange:
+  // the settings inject callback fires it once the settings service is live (a
   // boot-time ctx.effect can run before that and silently see no settings).
   let migrated = false;
   const legacyFileOf = () => {
@@ -667,25 +906,6 @@ function apply(ctx, config) {
           const next = { ...c, cards: { 默认: text }, active: "默认" };
           await settings.update(NS, next);
           ctx.logger.info("[soul-md] imported legacy persona card as 默认");
-        }
-      }
-      const managedGlobal = memoryLayout.legacyFile("global");
-      // Bring the historical managed root over first, so the older pre-0.5
-      // `memory.md` fallback cannot claim the global slot and hide it.
-      importLegacyFor(["global"]);
-      if (readCached(managedGlobal) === null) {
-        const legacyMem = legacyMemoryFileOf();
-        if (legacyMem) {
-          try {
-            const text = await readFile(legacyMem, "utf8");
-            if (text.length > 0) {
-              await mkdir(memoryDir(), { recursive: true });
-              await writeFile(managedGlobal, text, "utf8");
-              ctx.logger.info("[soul-md] imported legacy memory file into the managed store");
-            }
-          } catch {
-            /* legacy memory missing — nothing to import */
-          }
         }
       }
     } catch (error) {
@@ -808,7 +1028,7 @@ function apply(ctx, config) {
   ctx.tools.register(defineTool({
     name: "memory_append",
     description:
-      "Append a dated Markdown block to long-term memory when memory is enabled for the current persona; disabled personas reject the call. Writes use the current persona in persona mode when one is selected, or global memory otherwise. In layered mode, omit topic for always-visible core or pass a stable topic key for an on-demand topic file. Prefer small, self-contained entries. When a topic grows large or entries contradict each other, read it and use memory_rewrite to consolidate, putting the current summary first.",
+      "Append a dated Markdown block to long-term memory when memory is enabled for the resolved persona; disabled personas reject the call. In persona mode memory requires a resolved card: none, stale bindings, conflicts, workspace path mismatches and unbound sessions/subagents reject the call instead of falling back to global memory. Explicitly set memory.scope to \"global\" in plugin settings to use shared memory without a persona (there is no per-call scope override). Reserved card name \"global\" is rejected. In layered mode, omit topic for always-visible core or pass a stable topic key for an on-demand topic file. Prefer small, self-contained entries. When a topic grows large or entries contradict each other, read it and use memory_rewrite to consolidate, putting the current summary first. The receipt and result report the actual scope written.",
     parameters: {
       section: { type: "string", required: true, description: "Short heading for the entry, e.g. 用户偏好 / project decision. Use a stable name so related entries group together." },
       content: { type: "string", required: true, description: "The markdown text to remember. Keep it concise and self-contained." },
@@ -834,38 +1054,46 @@ function apply(ctx, config) {
     isConcurrencySafe: () => false,
     async execute(args, exec) {
       const agent = agentOf(exec);
-      requireMemoryEnabled(agent);
+      const memoryContext = createMemoryContext(agent);
       const content = String(args.content ?? "").trim();
       if (!content) throw new Error("memory_append: `content` must be non-empty");
       const section = String(args.section ?? "").trim();
       const topic = normalizeMemoryTopic(args.topic);
-      if (topic && !layeredEnabled()) {
+      if (topic && !memoryContext.layered) {
         throw new Error("memory_append: `topic` requires memory.layered to be enabled");
       }
       const d = new Date();
       const pad = (n) => String(n).padStart(2, "0");
       const heading = `## ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}${section ? ` — ${section}` : ""}`;
       const block = `\n${heading}\n\n${content}\n`;
-      const target = memoryTarget(agent, topic);
+      const target = {
+        ...memoryContext.layout.writeTarget(memoryContext.scope, { layered: memoryContext.layered, topic }),
+        scope: memoryContext.scope,
+      };
+      // Yield before touching the filesystem so a settings switch can be
+      // detected and refused before any directory or legacy import happens.
+      await Promise.resolve();
+      assertMemoryContextUnchanged(agent, memoryContext);
+      prepareMemoryContext(memoryContext, [memoryContext.scope], { writable: true });
       const current = readCached(target.file);
       const inherited = current === null && target.legacySeed ? readCached(target.legacySeed) : null;
       // A core file written by an older release may end with a frozen index
       // snapshot. Appending after it would hide the new entry inside a region
       // every reader strips, so heal the file first and rewrite instead.
-      const healed = layeredEnabled() && !target.topic
+      const healed = memoryContext.layered && !target.topic
         ? stripTopicIndex(current ?? inherited ?? "")
         : { text: current ?? inherited ?? "", stripped: "" };
       const existing = healed.text;
       const totalBytes = byteLen(existing + block);
-      if (totalBytes > (cfg().memory?.maxBytes ?? 1024 * 1024)) {
-        throw new Error(`memory_append: memory file would exceed maxBytes (${cfg().memory.maxBytes}); consolidate with memory_rewrite first`);
+      if (totalBytes > memoryContext.maxBytes) {
+        throw new Error(`memory_append: memory file would exceed maxBytes (${cfg().memory?.maxBytes ?? memoryContext.maxBytes}); consolidate with memory_rewrite first`);
       }
       await ensureParent(target.file);
-      requireMemoryEnabled(agent);
+      assertMemoryContextUnchanged(agent, memoryContext);
       if (healed.stripped || (current === null && inherited !== null)) await writeFile(target.file, existing + block, "utf8");
       else await appendFile(target.file, block, "utf8");
       fileCache.delete(target.file);
-      rememberTopic(agentOf(exec), target.scope, target.topic);
+      rememberTopic(agent, target.scope, target.topic);
       const result = { bytes: byteLen(block), totalBytes, scope: target.scope, topic: target.topic };
       if (target.topic && totalBytes > topicConsolidationBytes) {
         result.hint = "This topic exceeds 8 KiB. Consider reading it with memory_read(topic) and consolidating it with memory_rewrite. Put the current summary first.";
@@ -878,7 +1106,7 @@ function apply(ctx, config) {
   ctx.tools.register(defineTool({
     name: "memory_read",
     description:
-      "Read your long-term memory back. Global mode reads only global memory; persona mode looks at the current card first and falls back to global memory. In layered mode, omit topic to read the core file body plus a separate `index` of stored topics, then pass a topic key to retrieve that topic's full text on demand. `content` is the file body only; `index` is rendered from topics/*.md on every read and is not part of any memory file.",
+      "Read your long-term memory back. Global mode (only when memory.scope is explicitly \"global\") reads only global memory. Persona mode uses the same fail-closed resolution as memory_append/memory_rewrite: unresolved personas (none, stale bindings, conflicts, workspace path mismatches, unbound sessions/subagents, or the reserved global card name) reject the read instead of falling back to global memory. Once a persona is resolved, persona mode reads the current card first and keeps the documented fallback to global memory. In layered mode, omit topic to read the core file body plus a separate `index` of stored topics, then pass a topic key to retrieve that topic's full text on demand. `content` is the file body only; `index` is rendered from topics/*.md on every read and is not part of any memory file. The result source reports the scope actually read.",
     parameters: {
       topic: { type: "string", description: "Optional topic key to read in layered mode. Omit or pass core/core.md to read the core file body plus the topic index." },
     },
@@ -907,16 +1135,16 @@ function apply(ctx, config) {
     isConcurrencySafe: () => true,
     async execute(args, exec) {
       const agent = agentOf(exec);
-      requireMemoryEnabled(agent);
+      const memoryContext = createMemoryContext(agent);
       const topic = normalizeMemoryTopic(args.topic);
-      if (topic && !layeredEnabled()) {
+      if (topic && !memoryContext.layered) {
         throw new Error("memory_read: `topic` requires memory.layered to be enabled");
       }
-      const { exists, text, index, source, topic: resolvedTopic = "" } = memoryReadChain(agent, topic);
+      const { exists, text, index, source, topic: resolvedTopic = "" } = memoryReadChainFor(memoryContext, topic);
       if (!exists || (!text && !index)) {
         return { exists: false, bytes: 0, truncated: false, source, topic: resolvedTopic, content: "", index: "" };
       }
-      rememberTopic(agentOf(exec), source, resolvedTopic);
+      rememberTopic(agent, source, resolvedTopic);
       const MAX = 20000;
       const truncated = text.length > MAX;
       return {
@@ -935,7 +1163,7 @@ function apply(ctx, config) {
 
   ctx.tools.register(defineTool({
     name: "memory_search",
-    description: "Search layered topic keys, titles, summaries AND full bodies using local keywords (including Chinese phrase bigrams). Returns keys and summaries only. This is lexical search, not semantic matching: try alternate wording if no matches. Active persona topics take precedence over global topics with the same key. Use memory_read(topic) to verify matches.",
+    description: "Search layered topic keys, titles, summaries AND full bodies using local keywords (including Chinese phrase bigrams). Returns keys and summaries only. This is lexical search, not semantic matching: try alternate wording if no matches. Uses the same fail-closed persona/memory-scope resolution as memory_read and memory_append; unresolved personas reject the search unless memory.scope is explicitly \"global\". Active persona topics take precedence over global topics with the same key. Use memory_read(topic) to verify matches.",
     parameters: {
       query: { type: "string", required: true, description: "Keywords or a short question to search in topic content." },
       limit: { type: "integer", description: "Maximum results, 1–20 (default 5)." },
@@ -955,11 +1183,11 @@ function apply(ctx, config) {
     isConcurrencySafe: () => true,
     async execute(args, exec) {
       const agent = agentOf(exec);
-      requireMemoryEnabled(agent);
-      if (!layeredEnabled()) throw new Error("memory_search requires memory.layered to be enabled");
+      const memoryContext = createMemoryContext(agent);
+      if (!memoryContext.layered) throw new Error("memory_search requires memory.layered to be enabled");
       const query = String(args.query ?? "").trim();
       if (!query) throw new Error("memory_search: `query` must be non-empty");
-      return { matches: searchTopics(searchableTopics(agent), query, readCached,
+      return { matches: searchTopics(searchableTopicsFor(memoryContext), query, readCached,
         boundedInteger(args.limit, 5, 20)) };
     },
   }));
@@ -967,7 +1195,7 @@ function apply(ctx, config) {
   ctx.tools.register(defineTool({
     name: "memory_rewrite",
     description:
-      "REPLACE one memory file in your CURRENT scope. In layered mode, omit topic for always-visible core.md or pass a topic key for topics/<topic>.md. Write the FILE BODY: `content` is the file, not the memory_read view. The topic index is rendered from topics/*.md on every assembly and is never stored, so an index section copied into `content` is stripped before writing. Use for consolidation: merge, deduplicate and reorganize entries. Build the new content from memory_read's `content` unless you deliberately drop entries. Pass an empty string to clear the selected file.",
+      "REPLACE one memory file in your CURRENT resolved scope. Uses the same fail-closed persona/memory-scope resolution as memory_read and memory_append; unresolved personas reject the call unless memory.scope is explicitly \"global\" in plugin settings. Reserved card name \"global\" is rejected. In layered mode, omit topic for always-visible core.md or pass a topic key for topics/<topic>.md. Write the FILE BODY: `content` is the file, not the memory_read view. The topic index is rendered from topics/*.md on every assembly and is never stored, so an index section copied into `content` is stripped before writing. Use for consolidation: merge, deduplicate and reorganize entries. Build the new content from memory_read's `content` unless you deliberately drop entries. Pass an empty string to clear the selected file. The receipt and result report the actual scope written.",
     parameters: {
       content: { type: "string", required: true, description: "The new full body of the memory file (markdown). The injected topic index is not part of the body and is removed if present." },
       topic: { type: "string", description: "Optional topic key in layered mode. Omit or pass core/core.md to replace core.md." },
@@ -993,9 +1221,9 @@ function apply(ctx, config) {
     isConcurrencySafe: () => false,
     async execute(args, exec) {
       const agent = agentOf(exec);
-      requireMemoryEnabled(agent);
+      const memoryContext = createMemoryContext(agent);
       const topic = normalizeMemoryTopic(args.topic);
-      if (topic && !layeredEnabled()) {
+      if (topic && !memoryContext.layered) {
         throw new Error("memory_rewrite: `topic` requires memory.layered to be enabled");
       }
       // The injected index is a render of topics/*.md and exists only in layered
@@ -1003,19 +1231,25 @@ function apply(ctx, config) {
       // assembly rendered twice; drop it here so a read-edit-write round trip
       // stores the body alone. A single-file memory keeps such a heading: it is
       // user content there, because nothing injects an index into it.
-      const { text: content, stripped } = !layeredEnabled() || topic
+      const { text: content, stripped } = !memoryContext.layered || topic
         ? { text: String(args.content ?? ""), stripped: "" }
         : stripTopicIndex(String(args.content ?? ""));
       const bytes = byteLen(content);
-      if (bytes > (cfg().memory?.maxBytes ?? 1024 * 1024)) {
-        throw new Error(`memory_rewrite: content exceeds maxBytes (${cfg().memory.maxBytes})`);
+      if (bytes > memoryContext.maxBytes) {
+        throw new Error(`memory_rewrite: content exceeds maxBytes (${cfg().memory?.maxBytes ?? memoryContext.maxBytes})`);
       }
-      const target = memoryTarget(agent, topic);
+      const target = {
+        ...memoryContext.layout.writeTarget(memoryContext.scope, { layered: memoryContext.layered, topic }),
+        scope: memoryContext.scope,
+      };
+      await Promise.resolve();
+      assertMemoryContextUnchanged(agent, memoryContext);
+      prepareMemoryContext(memoryContext, [memoryContext.scope], { writable: true });
       await ensureParent(target.file);
-      requireMemoryEnabled(agent);
+      assertMemoryContextUnchanged(agent, memoryContext);
       await writeFile(target.file, content, "utf8");
       fileCache.delete(target.file);
-      rememberTopic(agentOf(exec), target.scope, target.topic);
+      rememberTopic(agent, target.scope, target.topic);
       const result = { bytes, scope: target.scope, topic: target.topic };
       if (stripped) {
         result.strippedBytes = byteLen(stripped);
@@ -1028,7 +1262,7 @@ function apply(ctx, config) {
   ctx.tools.register(defineTool({
     name: "memory_digest",
     description:
-      "Review the recent conversation against the CURRENT memory library and return a CANDIDATE LIST of memory changes (append / rewrite / delete). Uses the current model in a separate request with no tools and makes no memory changes. Show the candidates to the user and apply only the changes they confirm. Use it when requested.",
+      "Review the recent conversation against the CURRENT memory library and return a CANDIDATE LIST of memory changes (append / rewrite / delete). Uses the same fail-closed persona/memory-scope resolution as memory_read and memory_append; an unresolved persona rejects the review unless memory.scope is explicitly \"global\". Uses the current model in a separate request with no tools and makes no memory changes. Show the candidates to the user and apply only the changes they confirm. Use it when requested.",
     parameters: {
       focus: { type: "string", description: "Optional: what this review should pay attention to (e.g. a subsystem that changed)." },
       maxMessages: { type: "integer", description: "How many recent messages to read (default 40, max 200)." },
@@ -1066,8 +1300,8 @@ function apply(ctx, config) {
     isConcurrencySafe: () => false,
     async execute(args, exec) {
       const agent = agentOf(exec);
-      requireMemoryEnabled(agent);
-      if (!layeredEnabled()) throw new Error("memory_digest: requires memory.layered to be enabled");
+      const memoryContext = createMemoryContext(agent);
+      if (!memoryContext.layered) throw new Error("memory_digest: requires memory.layered to be enabled");
       const session = agent?.session;
       const messages = (session?.deriveMessages?.() ?? []).filter((message) =>
         message.role === "assistant" || (message.role === "user" && message.source?.kind === "user"));
@@ -1081,8 +1315,8 @@ function apply(ctx, config) {
       const transcript = renderDigestTranscript(messages, limits);
       if (transcript.trim() === "") return { candidates: [], note: "transcript 为空（没有可读的文本消息）。", raw: "", ms: 0 };
 
-      const chain = memoryReadChain(agent);
-      const candidates = searchableTopics(agent);
+      const chain = memoryReadChainFor(memoryContext);
+      const candidates = searchableTopicsFor(memoryContext);
       // searchTopics() returns descriptors only; recover each hit's file from the input list.
       const fileOf = new Map(candidates.map((topic) => [topic.key, topic.file]));
       const focus = String(args.focus ?? "").trim().slice(0, 1000);

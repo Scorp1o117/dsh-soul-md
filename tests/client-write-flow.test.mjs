@@ -429,3 +429,31 @@ test("appearance imports only safe palettes and follows the host for an unavaila
   snapshot.value.appearance.selection = "custom:Missing";
   assert.equal(remounted().props["data-theme"], "host");
 });
+
+test("creating reserved global card names is refused", async () => {
+  const snapshot = { status: "ready", writable: true, revision: 1, value: { cards: {}, memory: {} } };
+  let calls = 0;
+  const scope = {
+    getSnapshot: () => snapshot,
+    async mutate() { calls++; return true; },
+  };
+  const render = mountSwitcher(scope, "main");
+  const byClass = (name) => allNodes(render()).find((node) => node.type === "button" && String(node.props?.className || "").split(" ").includes(name));
+  const openNew = () => {
+    const close = byClass("sm-editor-close");
+    if (close) close.props.onClick();
+    byClass("is-primary").props.onClick({ currentTarget: null });
+  };
+  const nameInput = () => allNodes(render()).find((node) => node.type === "input" && node.props.type === "text");
+  const contentInput = () => find(render(), "textarea");
+  for (const name of ["global", "Global", "global."]) {
+    openNew();
+    nameInput().props.onChange({ target: { value: name } });
+    contentInput().props.onChange({ target: { value: "persona body" } });
+    submitCard(render);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(calls, 0);
+    assert.deepEqual(Object.keys(snapshot.value.cards), []);
+    assert.ok(allNodes(render()).some((node) => node.props?.role === "alert" && node.children.join(" ").includes("libraryCardExists")));
+  }
+});

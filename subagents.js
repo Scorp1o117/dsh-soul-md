@@ -7,9 +7,11 @@
  * so a child that only does one small job does not carry the parent's card and
  * long-term memory every turn.
  *
- * Only the RENDER path is gated. Card resolution and the memory read/write
- * targets are untouched, so a child's `soul_*` / `memory_*` tools keep hitting
- * the same card and scope they would otherwise.
+ * Only the RENDER path is gated here. Card resolution and the memory tools use
+ * the same fail-closed resolver as parent sessions: a child with its own
+ * workspace/default binding keeps that scope, while an unbound child gets the
+ * stable "subagent_unbound" refusal and never inherits its parent's memory
+ * write permission. Disabled-memory ancestor checks still walk the parent chain.
  */
 
 /** True when this agent belongs to a delegated child session. */
