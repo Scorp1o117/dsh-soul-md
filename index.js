@@ -321,7 +321,30 @@ function apply(ctx, config) {
     };
   };
 
-  /** Persona binding resolution shared by tools, sections, recall, search and digest. */
+  /**
+   * Legacy persona card selection for non-memory behavior (persona injection,
+   * soul_read/soul_update) and disabled-card checks. Keeps the original
+   * fallthrough: stale session/workspace bindings do not hide the card that was
+   * actually selected for non-memory features or from disabledCards.
+   */
+  const cardNameOf = (agent, c = cfg()) => {
+    const sid = sessionIdOf(agent);
+    if (sid) {
+      const choice = c.sessions?.[sid];
+      if (choice === CHOICE_NONE) return null;
+      if (typeof choice === "string" && choice && c.cards?.[choice] !== void 0) return choice;
+    }
+    const cwd = workspaceDirOf(agent);
+    if (cwd) {
+      const key = wsPathIndex.get(String(cwd).toLowerCase()) ?? cwd;
+      const choice = c.workspaces?.[key];
+      if (choice === CHOICE_NONE) return null;
+      if (typeof choice === "string" && choice && c.cards?.[choice] !== void 0) return choice;
+    }
+    return c.active && c.cards?.[c.active] !== void 0 ? c.active : null;
+  };
+
+  /** Strict persona binding resolution used only by memory entry points. */
   const resolvePersonaBinding = (agent, c) => {
     const sid = sessionIdOf(agent);
     const sessions = c?.sessions && typeof c.sessions === "object" ? c.sessions : {};
@@ -370,9 +393,9 @@ function apply(ctx, config) {
 
   const resolveCard = (agent) => {
     const c = cfg();
-    const binding = resolvePersonaBinding(agent, c);
-    if (binding.status !== "resolved") return { name: null, text: null };
-    return { name: binding.card, text: cardsOf(c)[binding.card] ?? null };
+    const cardName = cardNameOf(agent, c);
+    if (!cardName) return { name: null, text: null };
+    return { name: cardName, text: c.cards?.[cardName] ?? null };
   };
 
   /** Return the disabled card for this agent or its delegated ancestry, if any. */
@@ -382,8 +405,8 @@ function apply(ctx, config) {
     const seen = new Set();
     let current = agent;
     while (true) {
-      const binding = resolvePersonaBinding(current, c);
-      if (binding.status === "resolved" && disabled.includes(binding.card)) return binding.card;
+      const card = cardNameOf(current, c);
+      if (card && disabled.includes(card)) return card;
       let header;
       try { header = current?.session?.header; } catch { return null; }
       const parentId = header?.origin === "subagent" ? header.parentSession : undefined;
@@ -454,7 +477,7 @@ function apply(ctx, config) {
     if (isReservedGlobalCardName(binding.card)) {
       throw new MemoryScopeError(
         "reserved_global",
-        `soul-md: memory access rejected (reason "reserved_global"): persona card ${JSON.stringify(binding.card)} conflicts with the reserved shared global memory scope. Rename the card or explicitly set memory.scope to "global" in the plugin settings to use shared memory. No memory was read or written.`,
+        `soul-md: memory access rejected (reason "reserved_global"): persona card ${JSON.stringify(binding.card)} conflicts with the reserved shared global memory scope. Keep the existing card and memory files: create a new card with a different name, copy the persona text into it, and bind sessions, workspaces, or the default to the new card. Shared history is not moved or copied into the new card and must not be treated as private persona memory. Alternatively, explicitly set memory.scope to "global" in the plugin settings to use shared memory. No memory was read or written.`,
         { source: binding.source, card: binding.card },
       );
     }

@@ -316,7 +316,17 @@ test("unresolved reasons are stable, distinct, and never fall through to active 
       active: "global",
     });
     await seedLayered(memoryRoot(home), "global", { core: "SHARED GLOBAL" });
-    await capture(host.tools.get("memory_read").execute({}, { agent: agent() }), "reserved_global");
+    await assert.rejects(host.tools.get("memory_read").execute({}, { agent: agent() }), (error) => {
+      assert.equal(error.code, "SOUL_MD_MEMORY_SCOPE");
+      assert.equal(error.reason, "reserved_global");
+      assert.match(error.message, /Keep the existing card and memory files/);
+      assert.match(error.message, /create a new card with a different name/);
+      assert.match(error.message, /Shared history is not moved or copied into the new card/);
+      assert.match(error.message, /must not be treated as private persona memory/);
+      assert.doesNotMatch(error.message, /\b(?:rename|delete)\b/i);
+      reasons.set("reserved_global", (reasons.get("reserved_global") ?? 0) + 1);
+      return true;
+    });
     await capture(host.tools.get("memory_append").execute({ section: "x", content: "no" }, { agent: agent() }), "reserved_global");
     const soul = await host.tools.get("soul_read").execute({}, { agent: agent() });
     assert.equal(soul.persona, "global");
@@ -581,4 +591,170 @@ test("memory_search, recall, injection and digest share the resolved scope witho
   const activeRead = await host.tools.get("memory_read").execute({}, exec);
   assert.equal(activeRead.source, "D");
   assert.match(activeRead.content, /D core/);
+});
+
+test("non-memory persona selection keeps baseline fallthrough while every memory entry rejects strictly", async (t) => {
+  const { host, home, config } = await boot(t, {
+    cards: { D: "default card", W: "workspace card" },
+    active: "D",
+    workspaces: { "C:\\work": "W" },
+    sessions: { stale: "Gone" },
+  }, { workspaceList: [{ path: "C:\\work", title: "Work" }] });
+  const root = memoryRoot(home);
+  await seedLayered(root, "D", { core: "D private core" });
+  await seedLayered(root, "W", { core: "W private core" });
+  await seedLayered(root, "global", { core: "GLOBAL SHARED" });
+
+  const expectStrictReject = async (actor, reason) => {
+    for (const [name, args] of [
+      ["memory_read", {}],
+      ["memory_search", { query: "private" }],
+      ["memory_digest", {}],
+      ["memory_append", { section: "x", content: "must not write" }],
+      ["memory_rewrite", { content: "must not replace" }],
+    ]) await expectReason(host.tools.get(name).execute(args, { agent: actor }), reason);
+    assert.equal(host.sections.get("soul:memory").text({ agent: actor }), "");
+    host.emit("agent/inbox/claimed", { agent: actor, message: {
+      id: `strict-${actor.session.id}-${reason}`, source: { kind: "user" }, content: [{ type: "text", text: "private" }],
+    }, turn: 1 });
+    assert.equal(await host.contexts.get("soul:recall").text({ agent: actor }), "");
+  };
+  const soulText = (actor) => host.sections.get("soul:persona").text({ agent: actor });
+
+  // Stale session binding: baseline non-memory selection falls through to workspace W.
+  const stale = agent("stale");
+  assert.match(soulText(stale), /workspace card/);
+  assert.equal((await host.tools.get("soul_read").execute({}, { agent: stale })).persona, "W");
+  const updated = await host.tools.get("soul_update").execute({ content: "workspace updated" }, { agent: stale });
+  assert.equal(updated.persona, "W");
+  assert.equal(config.cards.W, "workspace updated");
+  assert.equal(config.cards.D, "default card");
+  await expectStrictReject(stale, "stale_card");
+
+  // Stale workspace binding: non-memory selection falls through to active D; memory still rejects.
+  config.sessions = {};
+  config.workspaces = { "C:\\work": "Gone" };
+  const staleWorkspace = agent("workspace-stale");
+  assert.match(soulText(staleWorkspace), /default card/);
+  assert.equal((await host.tools.get("soul_read").execute({}, { agent: staleWorkspace })).persona, "D");
+  await expectStrictReject(staleWorkspace, "stale_card");
+
+  // Conflicting workspace keys: baseline exact canonical key W is used for persona, memory conflicts.
+  config.workspaces = { "C:\\work": "W", "c:\\work": "D" };
+  const conflict = agent("workspace-conflict");
+  assert.match(soulText(conflict), /workspace updated/);
+  assert.equal((await host.tools.get("soul_read").execute({}, { agent: conflict })).persona, "W");
+  await expectStrictReject(conflict, "conflict");
+
+  // Non-canonical workspace key: baseline lookup misses and falls through to active D; memory rejects mismatch.
+  config.workspaces = { "c:\\WORK\\": "W" };
+  const mismatch = agent("workspace-mismatch");
+  assert.match(soulText(mismatch), /default card/);
+  assert.equal((await host.tools.get("soul_read").execute({}, { agent: mismatch })).persona, "D");
+  await expectStrictReject(mismatch, "workspace_path_mismatch");
+
+  // Explicit none still disables non-memory persona selection as in baseline.
+  config.sessions = { "workspace-mismatch": "none" };
+  assert.equal(soulText(mismatch), "");
+  assert.equal((await host.tools.get("soul_read").execute({}, { agent: mismatch })).persona, "none");
+  await expectStrictReject(mismatch, "none");
+
+  // Rejected memory access never modified the seeded files.
+  assert.equal(await readFile(cardCore(root, "D"), "utf8"), "D private core");
+  assert.equal(await readFile(cardCore(root, "W"), "utf8"), "W private core");
+  assert.equal(await readFile(cardCore(root, "global"), "utf8"), "GLOBAL SHARED");
+});
+
+test("explicit global keeps disabledCards protection through stale and conflicted bindings including ancestors", async (t) => {
+  let inboxSeq = 0;
+  const expectDisabled = async (host, actor, card) => {
+    for (const [name, args] of [
+      ["memory_read", {}],
+      ["memory_search", { query: "GLOBAL" }],
+      ["memory_digest", {}],
+      ["memory_append", { section: "x", content: "must not write" }],
+      ["memory_rewrite", { content: "must not replace" }],
+    ]) await assert.rejects(host.tools.get(name).execute(args, { agent: actor }), (error) => {
+      assert.equal(error.code, "SOUL_MD_MEMORY_DISABLED");
+      assert.equal(error.reason, "disabled");
+      assert.equal(error.card, card);
+      assert.match(error.message, /Memory is disabled for persona/);
+      return true;
+    });
+    assert.equal(host.sections.get("soul:memory").text({ agent: actor }), "");
+    host.emit("agent/inbox/claimed", { agent: actor, message: {
+      id: `disabled-${++inboxSeq}`, source: { kind: "user" }, content: [{ type: "text", text: "GLOBAL" }],
+    }, turn: 1 });
+    assert.equal(await host.contexts.get("soul:recall").text({ agent: actor }), "");
+  };
+
+  // Direct stale session falls through to disabled workspace E under the legacy card selection.
+  {
+    const { host, home, config } = await boot(t, {
+      cards: { D: "default", E: "private" },
+      active: "D",
+      workspaces: { "C:\\work": "E" },
+      sessions: { s1: "Gone" },
+      memory: { scope: "global", disabledCards: ["E"] },
+    });
+    await seedLayered(memoryRoot(home), "global", { core: "GLOBAL SHARED" });
+    const actor = agent("s1");
+    await expectDisabled(host, actor, "E");
+    assert.equal((await host.tools.get("soul_read").execute({}, { agent: actor })).persona, "E");
+    assert.match(host.sections.get("soul:persona").text({ agent: actor }), /private/);
+    // Without the disabled card, explicit global still works despite the stale binding.
+    config.memory.disabledCards = [];
+    const shared = await host.tools.get("memory_read").execute({}, { agent: actor });
+    assert.equal(shared.source, "global");
+    assert.match(shared.content, /GLOBAL SHARED/);
+  }
+
+  // Direct workspace conflict selects canonical E for legacy card selection/disabled protection.
+  {
+    const { host, home } = await boot(t, {
+      cards: { D: "default", E: "private" },
+      active: "D",
+      workspaces: { "C:\\work": "E", "c:\\work": "D" },
+      memory: { scope: "global", disabledCards: ["E"] },
+    }, { workspaceList: [{ path: "C:\\work", title: "Work" }] });
+    await seedLayered(memoryRoot(home), "global", { core: "GLOBAL SHARED" });
+    const actor = agent("s2");
+    await expectDisabled(host, actor, "E");
+    assert.equal((await host.tools.get("soul_read").execute({}, { agent: actor })).persona, "E");
+  }
+
+  // Ancestor stale session resolves the parent's disabled workspace card for protection.
+  {
+    const { host, home } = await boot(t, {
+      cards: { D: "default", E: "private" },
+      active: "D",
+      workspaces: { "C:\\work": "E" },
+      sessions: { parent: "Gone" },
+      skipSubagents: false,
+      memory: { scope: "global", disabledCards: ["E"] },
+    });
+    await seedLayered(memoryRoot(home), "global", { core: "GLOBAL SHARED" });
+    const parent = agent("parent", "C:\\work");
+    const child = childAgent("child", "parent", "C:\\other");
+    host.agents.set("parent", parent);
+    await expectDisabled(host, child, "E");
+    assert.equal((await host.tools.get("soul_read").execute({}, { agent: child })).persona, "D");
+  }
+
+  // Ancestor workspace conflict selects canonical E for protection while the child itself uses D.
+  {
+    const { host, home } = await boot(t, {
+      cards: { D: "default", E: "private" },
+      active: "D",
+      workspaces: { "C:\\work": "E", "c:\\work": "D" },
+      skipSubagents: false,
+      memory: { scope: "global", disabledCards: ["E"] },
+    }, { workspaceList: [{ path: "C:\\work", title: "Work" }] });
+    await seedLayered(memoryRoot(home), "global", { core: "GLOBAL SHARED" });
+    const parent = agent("parent", "C:\\work");
+    const child = childAgent("child", "parent", "C:\\other");
+    host.agents.set("parent", parent);
+    await expectDisabled(host, child, "E");
+    assert.equal((await host.tools.get("soul_read").execute({}, { agent: child })).persona, "D");
+  }
 });
