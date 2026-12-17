@@ -35,8 +35,8 @@
  * validating; on first run the plugin imports the old `path` card and the
  * old memory file into the managed store.
  */
-import { mkdirSync, readFileSync, statSync, watch, writeFileSync } from "node:fs";
-import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { appendFileSync, mkdirSync, readFileSync, statSync, watch, writeFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { isAbsolute, join, dirname } from "node:path";
 import z from "@deepseek-ai/schemastery";
 import { resolveDshHome } from "@deepseek-ai/dsh-home-paths";
@@ -600,6 +600,24 @@ function apply(ctx, config) {
     }
   };
 
+  /** Let synchronous or immediately queued settings changes land before the commit gate. */
+  const yieldBeforeMemoryCommit = () => new Promise((resolve) => queueMicrotask(resolve));
+
+  /**
+   * Explicit commit point for memory writes. The final validation, read-only
+   * preflight, memory.dir/legacy preparation, parent creation and the write all
+   * run synchronously in one turn with no await between them. A settings switch
+   * either lands before this call and is rejected without any side effect, or
+   * happens after the write completed; it can never redirect a committed write.
+   */
+  const commitMemoryWrite = (agent, memoryContext, target, { preflight, write }) => {
+    assertMemoryContextUnchanged(agent, memoryContext);
+    preflight?.();
+    prepareMemoryContext(memoryContext, [memoryContext.scope], { writable: true });
+    mkdirSync(dirname(target.file), { recursive: true });
+    return write();
+  };
+
   // Session objects own state: closed sessions are not retained or persisted.
   const recallStates = new WeakMap();
   const stateOf = (agent, create = false) => {
@@ -1041,12 +1059,57 @@ function apply(ctx, config) {
   }, "soul-md.workspaces()");
 
   // ── persona + memory tools (the "growth" loop) ────────────────────────────
-  const ensureParent = async (file) => {
-    await mkdir(dirname(file), { recursive: true });
-  };
   const byteLen = (text) => Buffer.byteLength(text, "utf8");
   const topicConsolidationBytes = 8 * 1024;
   const agentOf = (exec) => exec?.agent ?? null;
+
+  /** Read-only view of the content an append starts from, including copy-once legacy imports. */
+  const previewAppendStart = (memoryContext, target) => {
+    let current = readCached(target.file);
+    let inherited = current === null && target.legacySeed ? readCached(target.legacySeed) : null;
+    if (current !== null || inherited !== null) return { current, inherited };
+    const defaultDir = join(resolveDshHome(), DEFAULT_MEMORY_SUBDIR);
+    if (memoryContext.dir === defaultDir) return { current, inherited };
+    if (memoryContext.customized) {
+      try {
+        if (!statSync(memoryContext.dir).isDirectory()) return { current, inherited };
+      } catch (error) {
+        if (error?.code !== "ENOENT") return { current, inherited };
+      }
+    }
+    try {
+      if (memoryContext.layout.hasScopeMemory(memoryContext.scope)
+        || !legacyMemoryLayout.hasScopeMemory(memoryContext.scope)) return { current, inherited };
+    } catch {
+      return { current, inherited };
+    }
+    const source = legacyMemoryLayout.writeTarget(memoryContext.scope, {
+      layered: memoryContext.layered,
+      topic: target.topic,
+    });
+    if (memoryContext.layered && !target.topic) {
+      current = readCached(source.file);
+      if (current === null) inherited = readCached(source.legacySeed);
+    } else {
+      current = readCached(source.file);
+    }
+    return { current, inherited };
+  };
+
+  const planAppend = (memoryContext, target, block, { current, inherited }) => {
+    // A core file written by an older release may end with a frozen index
+    // snapshot. Appending after it would hide the new entry inside a region
+    // every reader strips, so heal the file first and rewrite instead.
+    const healed = memoryContext.layered && !target.topic
+      ? stripTopicIndex(current ?? inherited ?? "")
+      : { text: current ?? inherited ?? "", stripped: "" };
+    const existing = healed.text;
+    const totalBytes = byteLen(existing + block);
+    if (totalBytes > memoryContext.maxBytes) {
+      throw new Error(`memory_append: memory file would exceed maxBytes (${cfg().memory?.maxBytes ?? memoryContext.maxBytes}); consolidate with memory_rewrite first`);
+    }
+    return { existing, healed, totalBytes };
+  };
 
   ctx.tools.register(defineTool({
     name: "memory_append",
@@ -1093,35 +1156,28 @@ function apply(ctx, config) {
         ...memoryContext.layout.writeTarget(memoryContext.scope, { layered: memoryContext.layered, topic }),
         scope: memoryContext.scope,
       };
-      // Yield before touching the filesystem so a settings switch can be
-      // detected and refused before any directory or legacy import happens.
-      await Promise.resolve();
-      assertMemoryContextUnchanged(agent, memoryContext);
-      prepareMemoryContext(memoryContext, [memoryContext.scope], { writable: true });
-      const current = readCached(target.file);
-      const inherited = current === null && target.legacySeed ? readCached(target.legacySeed) : null;
-      // A core file written by an older release may end with a frozen index
-      // snapshot. Appending after it would hide the new entry inside a region
-      // every reader strips, so heal the file first and rewrite instead.
-      const healed = memoryContext.layered && !target.topic
-        ? stripTopicIndex(current ?? inherited ?? "")
-        : { text: current ?? inherited ?? "", stripped: "" };
-      const existing = healed.text;
-      const totalBytes = byteLen(existing + block);
-      if (totalBytes > memoryContext.maxBytes) {
-        throw new Error(`memory_append: memory file would exceed maxBytes (${cfg().memory?.maxBytes ?? memoryContext.maxBytes}); consolidate with memory_rewrite first`);
-      }
-      await ensureParent(target.file);
-      assertMemoryContextUnchanged(agent, memoryContext);
-      if (healed.stripped || (current === null && inherited !== null)) await writeFile(target.file, existing + block, "utf8");
-      else await appendFile(target.file, block, "utf8");
-      fileCache.delete(target.file);
-      rememberTopic(agent, target.scope, target.topic);
-      const result = { bytes: byteLen(block), totalBytes, scope: target.scope, topic: target.topic };
-      if (target.topic && totalBytes > topicConsolidationBytes) {
-        result.hint = "This topic exceeds 8 KiB. Consider reading it with memory_read(topic) and consolidating it with memory_rewrite. Put the current summary first.";
-      }
-      return result;
+      // Let settings changes queued during the async preparation land, then
+      // validate, prepare and write inside one synchronous commit point.
+      await yieldBeforeMemoryCommit();
+      return commitMemoryWrite(agent, memoryContext, target, {
+        preflight: () => {
+          planAppend(memoryContext, target, block, previewAppendStart(memoryContext, target));
+        },
+        write: () => {
+          const current = readCached(target.file);
+          const inherited = current === null && target.legacySeed ? readCached(target.legacySeed) : null;
+          const { existing, healed, totalBytes } = planAppend(memoryContext, target, block, { current, inherited });
+          if (healed.stripped || (current === null && inherited !== null)) writeFileSync(target.file, existing + block, "utf8");
+          else appendFileSync(target.file, block, "utf8");
+          fileCache.delete(target.file);
+          rememberTopic(agent, target.scope, target.topic);
+          const result = { bytes: byteLen(block), totalBytes, scope: target.scope, topic: target.topic };
+          if (target.topic && totalBytes > topicConsolidationBytes) {
+            result.hint = "This topic exceeds 8 KiB. Consider reading it with memory_read(topic) and consolidating it with memory_rewrite. Put the current summary first.";
+          }
+          return result;
+        },
+      });
     },
     presentCall: (args) => ({ card: "generic", title: "Append to memory", kind: "other", rawInput: args }),
   }));
@@ -1265,20 +1321,20 @@ function apply(ctx, config) {
         ...memoryContext.layout.writeTarget(memoryContext.scope, { layered: memoryContext.layered, topic }),
         scope: memoryContext.scope,
       };
-      await Promise.resolve();
-      assertMemoryContextUnchanged(agent, memoryContext);
-      prepareMemoryContext(memoryContext, [memoryContext.scope], { writable: true });
-      await ensureParent(target.file);
-      assertMemoryContextUnchanged(agent, memoryContext);
-      await writeFile(target.file, content, "utf8");
-      fileCache.delete(target.file);
-      rememberTopic(agent, target.scope, target.topic);
-      const result = { bytes, scope: target.scope, topic: target.topic };
-      if (stripped) {
-        result.strippedBytes = byteLen(stripped);
-        result.hint = `Stripped ${result.strippedBytes} bytes of rendered topic index before writing; the index is rebuilt from topics/*.md on every injection and belongs in no file.`;
-      }
-      return result;
+      await yieldBeforeMemoryCommit();
+      return commitMemoryWrite(agent, memoryContext, target, {
+        write: () => {
+          writeFileSync(target.file, content, "utf8");
+          fileCache.delete(target.file);
+          rememberTopic(agent, target.scope, target.topic);
+          const result = { bytes, scope: target.scope, topic: target.topic };
+          if (stripped) {
+            result.strippedBytes = byteLen(stripped);
+            result.hint = `Stripped ${result.strippedBytes} bytes of rendered topic index before writing; the index is rebuilt from topics/*.md on every injection and belongs in no file.`;
+          }
+          return result;
+        },
+      });
     },
   }));
 

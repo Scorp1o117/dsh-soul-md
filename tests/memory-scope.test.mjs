@@ -160,6 +160,32 @@ async function seedLayered(root, scope, { core, topic, topicBody } = {}) {
   if (topic) await writeFile(cardTopic(root, scope, topic), topicBody ?? `# ${topic}\n\nbody`, "utf8");
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function treeOf(root) {
+  const out = {};
+  async function walk(dir, prefix = "") {
+    let entries;
+    try {
+      entries = await readdir(dir, { withFileTypes: true });
+    } catch (error) {
+      if (error.code === "ENOENT") return;
+      throw error;
+    }
+    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) {
+        out[`${rel}/`] = "";
+        await walk(join(dir, entry.name), rel);
+      } else {
+        out[rel] = await readFile(join(dir, entry.name), "utf8");
+      }
+    }
+  }
+  await walk(root);
+  return out;
+}
+
 test("old and new configs use one fail-closed resolver and preserve explicit global", async (t) => {
   const { host, home, config } = await boot(t, {
     cards: { D: "persona card D" },
@@ -534,6 +560,61 @@ test("async scope or target switches cannot redirect an in-flight write", async 
   const appended = await host.tools.get("memory_append").execute({ section: "ok", content: "stable write" }, exec);
   assert.equal(appended.scope, "D");
   assert.match(await readFile(cardCore(root, "D"), "utf8"), /stable write/);
+});
+
+test("scope_changed during in-flight append preparation must not create memory.dir or copy legacy memory", async (t) => {
+  const { home, host, config } = await boot(t, (root) => ({
+    cards: { D: "persona" },
+    active: "D",
+    memory: {
+      dir: join(root, "configured"),
+      inject: true,
+      layered: true,
+      injectMaxChars: 8000,
+      maxBytes: 1048576,
+      order: 0.5,
+    },
+  }));
+  const legacy = memoryRoot(home);
+  await mkdir(join(legacy, "D", "topics"), { recursive: true });
+  await writeFile(cardCore(legacy, "D"), "LEGACY D CORE", "utf8");
+  await writeFile(cardTopic(legacy, "D", "t"), "LEGACY D TOPIC", "utf8");
+  const before = await treeOf(home);
+
+  const pending = host.tools.get("memory_append").execute({ section: "race", content: "late switch" }, { agent: agent() });
+  // Queue the settings switch right after the async preparation starts; the
+  // final validation must reject before directory creation or legacy import.
+  queueMicrotask(() => { config.memory.scope = "global"; });
+  await expectReason(pending, "scope_changed");
+  await sleep(10);
+  assert.equal(existsSync(join(home, "configured")), false, "rejected append created memory.dir");
+  assert.deepEqual(await treeOf(home), before, "rejected append copied or modified memory files");
+});
+
+test("scope_changed during in-flight rewrite preparation must not create memory.dir or copy legacy memory", async (t) => {
+  const { home, host, config } = await boot(t, (root) => ({
+    cards: { D: "persona" },
+    active: "D",
+    memory: {
+      dir: join(root, "configured"),
+      inject: true,
+      layered: true,
+      injectMaxChars: 8000,
+      maxBytes: 1048576,
+      order: 0.5,
+    },
+  }));
+  const legacy = memoryRoot(home);
+  await mkdir(join(legacy, "D"), { recursive: true });
+  await writeFile(cardCore(legacy, "D"), "LEGACY D CORE", "utf8");
+  const before = await treeOf(home);
+
+  const pending = host.tools.get("memory_rewrite").execute({ content: "replacement" }, { agent: agent() });
+  queueMicrotask(() => { config.memory.scope = "global"; });
+  await expectReason(pending, "scope_changed");
+  await sleep(10);
+  assert.equal(existsSync(join(home, "configured")), false, "rejected rewrite created memory.dir");
+  assert.deepEqual(await treeOf(home), before, "rejected rewrite copied or modified memory files");
 });
 
 test("async directory switch during append is rejected before writing either target", async (t) => {
