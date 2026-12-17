@@ -745,7 +745,12 @@ test("disabled card blocks injection and every memory tool before reading or wri
   assert.match(await readFile(join(memoryRoot, "E", "core.md"), "utf8"), /new/);
   config.memory.disabledCards = ["E"];
   config.sessions[actor.session.id] = "none";
-  assert.match((await host.tools.get("memory_read").execute({}, { agent: actor })).content, /GLOBAL PRIVATE MARKER/);
+  await assert.rejects(host.tools.get("memory_read").execute({}, { agent: actor }), (error) => {
+    assert.equal(error.code, "SOUL_MD_MEMORY_SCOPE");
+    assert.equal(error.reason, "none");
+    return true;
+  });
+  assert.equal(host.sections.get("soul:memory").text({ agent: actor }), "");
 });
 
 test("switching memory scope selects global files for injection, search, recall, digest and writes", async (t) => {

@@ -451,7 +451,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
       unavailable: "设置命名空间不可用（服务端未注册 soul-md 命名空间？）",
       loading: "加载中…",
       memoryTitle: "长期记忆（插件托管）",
-      memoryIntro: "AI 用 memory_append / memory_read / memory_rewrite 读写记忆：当前人设卡有自己的记忆，没选卡时用全局记忆。记忆文件由插件自动管理。",
+      memoryIntro: "AI 用 memory_append / memory_read / memory_rewrite 读写记忆：当前人设卡有自己的记忆，未解析到人设时默认拒绝记忆读写；只有明确设置 memory.scope 为 global 才读写共享全局记忆。记忆文件由插件自动管理。",
       memoryInjectHint: "把记忆渲染为 soul:memory 提示词段落（AI 可随时读到记忆）。",
       memoryLayeredHint: "默认开启。优先保留 topics/*.md 的标题和摘要索引；core.md 超过注入上限时保留首尾。AI 可用 memory_read(topic) 按需读取全文。",
       fieldMemoryRecall: "自动关键词召回",
@@ -466,7 +466,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
       fieldMemoryRecallMaxTopics: "每组召回主题上限（最多 20）",
       fieldMemoryRecallMaxChars: "召回与压缩补偿总字符上限（最多 8000）",
       recallOff: "关闭", recallKeyword: "关键词", indexAll: "全量索引", indexRecall: "仅召回",
-      skipSubagentsHint: "默认开启。DSH 以 origin: \"subagent\" 创建的委派子会话不再自动接收人设与记忆；子代理的工具仍使用它原本的人设卡与记忆作用域。",
+      skipSubagentsHint: "默认开启。DSH 以 origin: \"subagent\" 创建的委派子会话不再自动接收人设与记忆；子代理的记忆工具使用自身解析到的人设卡与作用域，未绑定子代理不会继承父会话的记忆写权限。",
       allowTemplatesHint: "默认关闭，花括号原样保留。仅当卡片或记忆需要使用 {{cwd}} 等宿主变量时开启；未知变量仍会使提示词渲染失败。",
       memoryMaxCharsHint: "注入段落的字符上限；超限时保留首尾，全文可用 memory_read 读取。",
       memoryMaxBytesHint: "单份记忆文件大小上限。",
@@ -486,7 +486,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
       fieldMemoryScope: "记忆作用域",
       memoryScopePersona: "人设记忆",
       memoryScopeGlobal: "全局记忆",
-      memoryScopeHint: "人设模式写入当前人设，读取时可回退到全局。全局模式只读写共享记忆。人设的记忆禁用设置在两种模式下都生效。",
+      memoryScopeHint: "人设模式要求解析到有效的当前人设卡，写入该卡记忆，读取未命中时可回退到全局；未解析（none、失效绑定、冲突、子代理未绑定、工作区路径不匹配、无绑定或保留名 global）时拒绝记忆读写。全局模式只读写共享记忆；人设的记忆禁用设置在两种模式下都生效。",
       fieldMemoryCoreSeparate: "为 core.md 单独分配注入预算",
       memoryCoreSeparateHint: "默认关闭，仅在分层记忆开启时生效。开启后，core.md 先于主题索引注入，并使用独立上限。",
       fieldMemoryCoreInjectMaxChars: "core.md 注入字符上限",
@@ -609,7 +609,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
       unavailable: "Settings namespace unavailable (soul-md namespace not registered server-side?)",
       loading: "Loading…",
       memoryTitle: "Long-term memory (plugin-managed)",
-      memoryIntro: "The AI reads/writes memory with memory_append / memory_read / memory_rewrite: the active persona card has its own memory, otherwise the global memory is used. Files are managed by the plugin.",
+      memoryIntro: "The AI reads/writes memory with memory_append / memory_read / memory_rewrite: the active persona card owns its memory. When no persona resolves, memory reads and writes are rejected by default; only an explicit memory.scope setting of \"global\" reads and writes shared global memory. Files are managed by the plugin.",
       memoryInjectHint: "Also render the memory as the soul:memory prompt section (the agent always sees its memory).",
       memoryLayeredHint: "On by default. The topics/*.md title and summary index takes priority; if core.md exceeds the injection cap, its beginning and end remain visible. memory_read(topic) retrieves full topic text on demand.",
       fieldMemoryRecall: "Automatic keyword recall",
@@ -624,7 +624,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
       fieldMemoryRecallMaxTopics: "Topic limit per recall group (up to 20)",
       fieldMemoryRecallMaxChars: "Combined recall/recovery character cap (up to 8000)",
       recallOff: "Off", recallKeyword: "Keyword", indexAll: "Full index", indexRecall: "Recall only",
-      skipSubagentsHint: "On by default. Sessions DSH created as delegated children (origin: subagent) do not automatically receive persona or memory prompts. Child tools keep the same persona card and memory scope.",
+      skipSubagentsHint: "On by default. Sessions DSH created as delegated children (origin: subagent) do not automatically receive persona or memory prompts. Child memory tools use their own resolved persona card and scope; an unbound subagent does not inherit its parent's memory write permission.",
       allowTemplatesHint: "Off by default so braces remain literal. Enable only if cards or memory need host variables such as {{cwd}}; unknown variables will still fail prompt rendering.",
       memoryMaxCharsHint: "Cap for the injected section (chars); truncation retains both ends. Use memory_read for the full text.",
       memoryMaxBytesHint: "Max size of one memory file.",
@@ -644,7 +644,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
       fieldMemoryScope: "Memory scope",
       memoryScopePersona: "Persona memory",
       memoryScopeGlobal: "Global memory",
-      memoryScopeHint: "Persona mode writes to the current persona and can fall back to global memory when reading. Global mode only uses shared memory. Per-persona memory opt-outs apply in both modes.",
+      memoryScopeHint: "Persona mode requires a resolved persona card, writes to that card, and keeps the documented global read fallback. Unresolved personas (none, stale bindings, conflicts, unbound subagents, workspace path mismatches, no binding, or the reserved name global) reject memory reads and writes. Global mode only uses shared memory. Per-persona memory opt-outs apply in both modes.",
       fieldMemoryCoreSeparate: "Use a separate injection budget for core.md",
       memoryCoreSeparateHint: "Off by default. In layered mode, this places core.md ahead of the topic index and gives it its own character limit.",
       fieldMemoryCoreInjectMaxChars: "core.md injection character limit",
@@ -824,6 +824,12 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
       return Object.assign(new Error(key), { detailKey: key });
     }
 
+    function reservedCardName(name) {
+      var value = String(name || "").trim();
+      var normalized = value.replace(/[\\/:*?"<>|]/g, "_").replace(/[. ]+$/g, "").slice(0, 64);
+      return value.toLowerCase() === "global" || normalized.toLowerCase() === "global";
+    }
+
     function SoulSection(props) {
       useLocale(props.locale);
       var t = props.t;
@@ -963,7 +969,7 @@ body[data-ds-dark-theme] .sm-library:not([data-theme=light]),.sm-library[data-th
         runWrite(function () {
           var latest = scope.getSnapshot().value || {};
           var latestCards = latest.cards || {};
-          if (!cardKey && (name === "none" || Object.hasOwn(latestCards, name))) throw cardError("libraryCardExists");
+          if (!cardKey && (name === "none" || reservedCardName(name) || Object.hasOwn(latestCards, name))) throw cardError("libraryCardExists");
           var latestCard = cardValues(latest, cardKey);
           if (cardKey && (!Object.hasOwn(latestCards, cardKey) || touched.some(function (field) {
             return latestCard[field] !== cardDraft[field].base && latestCard[field] !== cardDraft[field].value;
