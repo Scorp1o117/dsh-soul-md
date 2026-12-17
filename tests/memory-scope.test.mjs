@@ -365,6 +365,50 @@ test("unresolved reasons are stable, distinct, and never fall through to active 
   ]);
 });
 
+test("reserved global name variants reject memory while global.md stays a distinct card scope", async (t) => {
+  for (const name of ["Global", " global ", "global.", "GLOBAL.."]) {
+    const { host, home } = await boot(t, {
+      cards: { [name]: "card body" },
+      active: name,
+    });
+    await seedLayered(memoryRoot(home), "global", { core: "SHARED GLOBAL" });
+    const before = await treeOf(home);
+    for (const [tool, args] of [
+      ["memory_read", {}],
+      ["memory_search", { query: "SHARED" }],
+      ["memory_digest", {}],
+      ["memory_append", { section: "x", content: "no" }],
+      ["memory_rewrite", { content: "no" }],
+    ]) {
+      await assert.rejects(host.tools.get(tool).execute(args, { agent: agent() }), (error) => {
+        assert.equal(error.code, "SOUL_MD_MEMORY_SCOPE");
+        assert.equal(error.reason, "reserved_global");
+        assert.equal(error.card, name);
+        return true;
+      });
+    }
+    const soul = await host.tools.get("soul_read").execute({}, { agent: agent() });
+    assert.equal(soul.persona, name);
+    assert.deepEqual(await treeOf(home), before);
+  }
+
+  // Code fact: safeMemoryName strips trailing dots/spaces, not a `.md` suffix,
+  // so `global.md` is a distinct scope and must not write shared `global`.
+  const { host, home } = await boot(t, {
+    cards: { "global.md": "card body" },
+    active: "global.md",
+  });
+  await seedLayered(memoryRoot(home), "global", { core: "SHARED GLOBAL" });
+  const sharedBefore = await readFile(cardCore(memoryRoot(home), "global"), "utf8");
+  const appended = await host.tools.get("memory_append").execute(
+    { section: "x", content: "card md write" },
+    { agent: agent() },
+  );
+  assert.equal(appended.scope, "global.md");
+  assert.match(await readFile(cardCore(memoryRoot(home), "global.md"), "utf8"), /card md write/);
+  assert.equal(await readFile(cardCore(memoryRoot(home), "global"), "utf8"), sharedBefore);
+});
+
 test("every rejected memory entry point is side-effect free and does not touch files", async (t) => {
   let llmCalls = 0;
   const { host, home, config } = await boot(t, (root) => ({
