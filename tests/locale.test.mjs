@@ -31,13 +31,16 @@ function load() {
 
 test('all shipped DSH languages have matching copy and interpolation parameters', () => {
   const { dictionaries } = load();
-  assert.deepEqual(Object.keys(dictionaries).sort(), ['en', 'zh']);
+  assert.deepEqual(Object.keys(dictionaries).sort(), ['en', 'ru', 'zh']);
   assert.deepEqual(Object.keys(dictionaries.en).sort(), Object.keys(dictionaries.zh).sort());
+  assert.deepEqual(Object.keys(dictionaries.en).sort(), Object.keys(dictionaries.ru).sort());
   for (const key of Object.keys(dictionaries.en)) {
     const placeholders = text => [...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort();
     assert.equal(typeof dictionaries.en[key], 'string', key);
     assert.equal(typeof dictionaries.zh[key], 'string', key);
+    assert.equal(typeof dictionaries.ru[key], 'string', key);
     assert.deepEqual(placeholders(dictionaries.en[key]), placeholders(dictionaries.zh[key]), key);
+    assert.deepEqual(placeholders(dictionaries.en[key]), placeholders(dictionaries.ru[key]), key);
   }
 });
 
@@ -54,12 +57,14 @@ test('plugin page owns its translation binding and follows the host fallback', (
   if (manifest.name === 'dsh-soul-md') {
     ui.setLanguage('zh');
     assert.equal(node.props.t('confirmDelete', { name: 'A' }), '删除人设卡“A”？');
+    ui.setLanguage('ru');
+    assert.equal(node.props.t('confirmDelete', { name: 'A' }), 'Удалить карту личности «A»?');
   }
 });
 
 test('localized plugin titles and descriptions resolve through package exports', async () => {
   assert.ok(manifest.files.includes('locale'));
-  for (const id of ['zh', 'en']) {
+  for (const id of ['ru', 'zh', 'en']) {
     const file = require.resolve(`${manifest.name}/locale/${id}.json`);
     const { meta } = JSON.parse(await readFile(file, 'utf8'));
     assert.ok(meta.title.trim());

@@ -1,6 +1,6 @@
 # DSH Soul / Persona
 
-简体中文 | [English](README.en.md)
+简体中文 | [English](README.en.md) | [Русский](README.ru.md)
 
 为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 添加可切换的人设卡和文件式长期记忆。你可以为不同工作区或会话选择人设，让 Agent 按需读取、写入记忆，并在使用工具时更新人设。
 

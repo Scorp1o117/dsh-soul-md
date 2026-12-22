@@ -1,6 +1,6 @@
 # DSH Soul / Persona
 
-[简体中文](README.md) | English
+[简体中文](README.md) | English | [Русский](README.ru.md)
 
 Add switchable persona cards and file-based long-term memory to [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Choose personas per workspace or session, and let the Agent read and write memory or update a persona through its tools.
 
