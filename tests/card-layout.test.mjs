@@ -60,13 +60,16 @@ test("localization covers the new setting in both dictionaries", () => {
     connection: {},
     slots: { inject: (_name, fn) => fn(), register: () => () => {} },
   });
-  assert.deepEqual(Object.keys(dictionaries).sort(), ["en", "zh"]);
+  assert.deepEqual(Object.keys(dictionaries).sort(), ["en", "ru", "zh"]);
   for (const key of ["cardLayout", "cardLayoutChoice", "cardLayoutHint", "cardLayoutLandscape", "cardLayoutPortrait"]) {
     assert.equal(typeof dictionaries.zh[key], "string", key);
     assert.equal(typeof dictionaries.en[key], "string", key);
+    assert.equal(typeof dictionaries.ru[key], "string", key);
     assert.ok(dictionaries.zh[key].trim(), key);
     assert.ok(dictionaries.en[key].trim(), key);
+    assert.ok(dictionaries.ru[key].trim(), key);
   }
   assert.doesNotMatch(dictionaries.zh.libraryCoverUploadHint, /居中裁剪|会裁剪/);
   assert.doesNotMatch(dictionaries.en.libraryCoverUploadHint, /cropped to the center/);
+  assert.doesNotMatch(dictionaries.ru.libraryCoverUploadHint, /по центру|центральн/);
 });

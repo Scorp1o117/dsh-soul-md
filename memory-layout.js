@@ -41,6 +41,15 @@ function topicDescriptor(key, text) {
       continue;
     }
 
+    // Inline "- YYYY-MM-DD HH:MM (section): fact" lines written by the patched
+    // memory_append delimit entries the same way as the legacy dated headings.
+    const inline = /^-\s+(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})(?:\s*\(([^)]+)\))?:\s*(\S.*)$/.exec(value);
+    if (inline) {
+      const [, stamp, section, fact] = inline;
+      latestEntry = { title: section ? `${stamp} — ${section}` : stamp, body: fact };
+      continue;
+    }
+
     firstBody ??= value;
     if (latestEntry) latestEntry.body ??= value;
   }
