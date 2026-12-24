@@ -1111,13 +1111,53 @@ function apply(ctx, config) {
     return { existing, healed, totalBytes };
   };
 
+  /** Insert a fact line under the matching "## <section>" heading; create the
+   * heading at the end of the file when missing. Plain append when no section. */
+  const insertFactLine = (text, section, line) => {
+    const src = String(text ?? "");
+    const want = String(section ?? "").trim();
+    const headingTitle = (value) => {
+      const m = /^ {0,3}#{1,6}[ \t]+(\S.*)$/.exec(value.trimEnd());
+      return m ? m[1].trim() : null;
+    };
+    const lines = src.split("\n");
+    if (want) {
+      const target = want.toLowerCase();
+      let start = -1;
+      for (let i = 0; i < lines.length; i++) {
+        const title = headingTitle(lines[i]);
+        if (title !== null && title.toLowerCase() === target) { start = i; break; }
+      }
+      if (start !== -1) {
+        let end = lines.length;
+        for (let i = start + 1; i < lines.length; i++) {
+          if (/^ {0,3}#{1,6}[ \t]+\S/.test(lines[i].trimEnd())) { end = i; break; }
+        }
+        const body = lines.slice(start + 1, end);
+        while (body.length && !body[body.length - 1].trim()) body.pop();
+        if (!body.length) body.push("");
+        const tail = lines.slice(end);
+        const next = [...lines.slice(0, start + 1), ...body, line];
+        if (tail.length) next.push("", ...tail);
+        const out = next.join("\n");
+        return tail.length ? out : out + "\n";
+      }
+      const prefix = src && !src.endsWith("\n") ? src + "\n" : src;
+      const gap = prefix && !prefix.endsWith("\n\n") ? "\n" : "";
+      return `${prefix}${gap}## ${want}\n\n${line}\n`;
+    }
+    const prefix = src && !src.endsWith("\n") ? src + "\n" : src;
+    const gap = prefix && !prefix.endsWith("\n\n") ? "\n" : "";
+    return `${prefix}${gap}${line}\n`;
+  };
+
   ctx.tools.register(defineTool({
     name: "memory_append",
     description:
-      "Append a dated Markdown block to long-term memory when memory is enabled for the resolved persona; disabled personas reject the call. In persona mode memory requires a resolved card: none, stale bindings, conflicts, workspace path mismatches and unbound sessions/subagents reject the call instead of falling back to global memory. Explicitly set memory.scope to \"global\" in plugin settings to use shared memory without a persona (there is no per-call scope override). Reserved card name \"global\" is rejected. In layered mode, omit topic for always-visible core or pass a stable topic key for an on-demand topic file. Prefer small, self-contained entries. When a topic grows large or entries contradict each other, read it and use memory_rewrite to consolidate, putting the current summary first. The receipt and result report the actual scope written.",
+      "Append one compact fact line to long-term memory when memory is enabled for the resolved persona; disabled personas reject the call. The tool stamps the line with the current time and inserts it under the matching ## section heading - pass the existing section name verbatim; a missing heading is created at the end of the file. Before appending, check the fact earns its place: it will be needed again, or is unique and unreproducible later - skip session logs, trivia, and anything already readable from files, repos, skills, or AGENTS.md. In persona mode memory requires a resolved card: none, stale bindings, conflicts, workspace path mismatches and unbound sessions/subagents reject the call instead of falling back to global memory. Explicitly set memory.scope to \"global\" in plugin settings to use shared memory without a persona (there is no per-call scope override). Reserved card name \"global\" is rejected. In layered mode, omit topic for always-visible core (cross-cutting facts only) or pass a stable topic key for an on-demand topic file (project/domain knowledge). Prefer small, self-contained entries. When a topic grows large or entries contradict each other, read it and use memory_rewrite to consolidate, putting the current summary first. The receipt and result report the actual scope written.",
     parameters: {
-      section: { type: "string", required: true, description: "Short heading for the entry, e.g. 用户偏好 / project decision. Use a stable name so related entries group together." },
-      content: { type: "string", required: true, description: "The markdown text to remember. Keep it concise and self-contained." },
+      section: { type: "string", required: true, description: "The ## section heading the fact belongs under (e.g. О пользователе). Pass an existing heading verbatim when possible; a missing heading is created at the end of the file." },
+      content: { type: "string", required: true, description: "The fact itself: one compact line, no date prefix (the tool stamps YYYY-MM-DD HH:MM automatically), no heading blocks, no session logs." },
       topic: { type: "string", description: "Optional topic key in layered mode. Omit or pass core/core.md for core.md; e.g. project-foo writes topics/project-foo.md." },
     },
     output: {
@@ -1150,8 +1190,9 @@ function apply(ctx, config) {
       }
       const d = new Date();
       const pad = (n) => String(n).padStart(2, "0");
-      const heading = `## ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}${section ? ` — ${section}` : ""}`;
-      const block = `\n${heading}\n\n${content}\n`;
+      const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      const line = `- ${stamp}: ${content}`;
+      const block = `\n${line}\n`;
       const target = {
         ...memoryContext.layout.writeTarget(memoryContext.scope, { layered: memoryContext.layered, topic }),
         scope: memoryContext.scope,
@@ -1167,8 +1208,8 @@ function apply(ctx, config) {
           const current = readCached(target.file);
           const inherited = current === null && target.legacySeed ? readCached(target.legacySeed) : null;
           const { existing, healed, totalBytes } = planAppend(memoryContext, target, block, { current, inherited });
-          if (healed.stripped || (current === null && inherited !== null)) writeFileSync(target.file, existing + block, "utf8");
-          else appendFileSync(target.file, block, "utf8");
+          const next = insertFactLine(existing, section, line);
+          writeFileSync(target.file, next, "utf8");
           fileCache.delete(target.file);
           rememberTopic(agent, target.scope, target.topic);
           const result = { bytes: byteLen(block), totalBytes, scope: target.scope, topic: target.topic };
