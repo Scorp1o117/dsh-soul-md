@@ -13,6 +13,22 @@ import * as agentRuntime from "@deepseek-ai/dsh-agent";
 const promptModule = await import(process.env.DSH_PROMPT_TEST_MODULE || "@deepseek-ai/dsh-system-prompt");
 const { SystemPrompt, renderContextSections, renderContextSnapshot, renderPrompt } = promptModule;
 
+/** DSH 0.3 system-prompt injects sessionProjections; these assembly tests pass no Session. */
+function makeRealPromptContext() {
+  const realCtx = new Context();
+  if (Array.isArray(SystemPrompt.inject) && SystemPrompt.inject.includes("sessionProjections")
+    && !realCtx.get("sessionProjections")) {
+    realCtx.provide("sessionProjections", {
+      register: () => Promise.resolve({
+        dispose: async () => {},
+        stateOf: () => ({ sections: [], complete: false, needsRebuild: false }),
+        readerFor: () => () => ({ sections: [], complete: false, needsRebuild: false }),
+      }),
+    });
+  }
+  return realCtx;
+}
+
 const CARD_BODY = "persona card body";
 const CORE_BODY = "# core\n\nresident memory body.";
 
@@ -930,7 +946,7 @@ test("placement can be switched live and older hosts fall back to the system sec
 
 for (const suppressed of [false, true]) {
   test(`real DSH prompt assembly preserves recall when runtime context is ${suppressed ? "suppressed" : "enabled"}`, async (t) => {
-    const realCtx = new Context();
+    const realCtx = makeRealPromptContext();
     const promptFork = realCtx.plugin(SystemPrompt, { includeHarnessIdentity: false, includeRuntimeContext: !suppressed });
     await new Promise((resolve) => setImmediate(resolve));
     assert.ok(realCtx.systemPrompt);
@@ -977,7 +993,7 @@ for (const memory of [
   { inject: true, layered: true, recall: "off", compactionRecall: false },
 ]) {
   test(`model selection passes through the plugin's prompt middleware (${JSON.stringify(memory)})`, async (t) => {
-    const realCtx = new Context();
+    const realCtx = makeRealPromptContext();
     const promptFork = realCtx.plugin(SystemPrompt, { includeHarnessIdentity: false });
     await new Promise((resolve) => setImmediate(resolve));
     const { host } = await boot(t, { memory }, { realPrompt: realCtx.systemPrompt, realCtx });

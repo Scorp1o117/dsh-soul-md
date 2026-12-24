@@ -17,7 +17,7 @@ Soul centers memory on files and personas. For conversation capture, model-based
 
 ## Compatibility and installation
 
-DSH Web / Desktop accepts host versions from `0.2.0-rc.2` onward at startup, including future prereleases. See [package.json](package.json) for the compatibility declaration. Node.js `>=20.18` is required.
+DSH Web / Desktop is supported from `0.2.0-rc.2` onward, including the verified `0.3.0-rc.3` and `0.3.0-rc.4` prereleases and later `0.3.0` releases. See [package.json](package.json) for the exact host and peer compatibility declaration. Node.js `>=20.18` is required; DSH `0.3.0` itself requires Node.js `^24.22.3 || >=26.13.1` when started from npm.
 
 DSH `0.2.0-rc.2` does not have the new-session extension slot; use the conversation header selector there.
 
